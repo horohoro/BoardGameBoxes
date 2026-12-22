@@ -1,0 +1,178 @@
+========================================================================
+RACE FOR THE GALAXY — COMPACT BIG BOX (DESIGN 2: SINGLE-SHELL PORTRAIT)
+LASER CUTTING & ASSEMBLY NOTES (FINAL VERIFIED EDITION)
+========================================================================
+Machine:   Epilog Mini 24 (610 x 305 mm bed)
+Software:  VisiCut
+Material:  2x 450 x 300 mm ~3 mm craft plywood planks
+Box Size:  170 x 122 x 105 mm outer (L+W+H = 397 mm, 2.18 L)
+Capacity:  Base (2nd Ed) + New Worlds + TGS + RvI + Reserved Brink of War
+           (all sleeved 67 x 93 mm; extra-deep 54 mm U-dividers; solid tray)
+
+PRODUCTION FILES (SPOTLESS 2-COLOR SVGs):
+  Plank 1:
+    1a) rftg_plank1.svg                  (430 x 280 mm — Cut + Engrave front)
+    1b) rftg_plank1_backside_engrave.svg (424 x 194 mm — Flip pass: Lid Rules + Divs 1-2 back)
+  Plank 2:
+    2a) rftg_plank2.svg                  (430 x 280 mm — Cut + Engrave front)
+    2b) rftg_plank2_backside_engrave.svg (406 x 215 mm — Flip pass: Divs 3-5 back)
+
+ANNOTATED REFERENCE SVGs (matching P1-01..P2-18 IDs in viewer/index.html):
+  - annotated/rftg_plank1_annotated.svg
+  - annotated/rftg_plank2_annotated.svg
+  (All blue #0066FF annotations sit strictly inside each part. Use as a visual
+   map, or set Blue -> Ignore under "Map by Fill color" in VisiCut.)
+
+
+------------------------------------------------------------------------
+1. BEFORE CUTTING (BOARD PREP)
+------------------------------------------------------------------------
+- Craft "3 mm" plywood varies by batch (~2.6-3.0 mm). All mortises are 3.0 mm
+  (thick sheets never bind); tabs are 2.9 mm (minimal flush sand if thin).
+- Tape edges or hold corners flat with magnets OUTSIDE the 430 x 280 mm cut zone
+  (leave ~10 mm border around all 4 edges of each 450 x 300 mm plank).
+- Apply wide paper masking tape smoothly over engraved zones
+  (Lid, Base Floor, Tray Floor, Bookshelf Spine, 3-VP Platform, Track Cradle,
+   and Card Divider top shoulders).
+- Set manual focus on the wood surface with the Epilog physical focus gauge.
+- Turn ON Exhaust / Ventilation and Air Assist.
+
+
+------------------------------------------------------------------------
+2. VISICUT MAPPING & EPILOG MINI 24 SETTINGS
+------------------------------------------------------------------------
+IMPORTANT (VisiCut Color-Mapping Bug):
+  Do NOT use generic "Map by Color" (VisiCut misclassifies fill="none" red
+  cut lines as black!). Instead map by "Fill color":
+    - Black (#000000) -> Engrave (Raster filled)
+    - none            -> Cut     (Vector, red #FF0000 lines)
+    - Blue  (#0066FF) -> Ignore  (only if loading annotated SVGs!)
+
+Recommended Settings (prefer your laser cutter's calibrated 3mm plywood preset first):
+  [ENGRAVE — Black (#000000) Raster Filled, 400-500 DPI]
+    30W     : Speed 60-75% | Power 45-60%
+    40W     : Speed 70-85% | Power 40-55%
+    50W-60W : Speed 80-95% | Power 35-50%
+
+  [CUT — Red (#FF0000) Vector, 500 Hz]
+    30W     : Speed 12-16% | Power 100% | Freq 500 Hz
+    40W     : Speed 18-24% | Power 100% | Freq 500 Hz
+    50W-60W : Speed 25-35% | Power 100% | Freq 500 Hz
+
+
+------------------------------------------------------------------------
+3. CUTTING SEQUENCE & EXACT FLIP-IN-PLACE JIG (BOTH PLANKS!)
+------------------------------------------------------------------------
+Notice the tiny 3.0 x 12.2 mm scrap relief notch cut beside the right edge of
+every Card Divider (P1-03, P1-04, P2-12, P2-13, P2-14). That tiny scrap pops
+out into the trash so each divider's cutout hole is 100% left-right symmetric —
+letting you flip EVERY divider 180 deg left-to-right straight back into ITS OWN
+HOLE with 0.05 mm precision!
+
+STEP 1A — PLANK 1 (Front Cut + Engrave)
+  1) Place Plank 1 on the bed (~10 mm border). Load rftg_plank1.svg.
+  2) WRITE DOWN the exact VisiCut top-left (X1, Y1) position!
+  3) Map by Fill color (Black -> Engrave, none -> Cut) and Execute.
+  4) POKE CHECK BEFORE MOVING PLANK 1: Gently poke pieces with tweezers.
+     If any glue spot didn't drop through, set Black -> Ignore, none -> Cut,
+     and run a quick 2nd cut-only pass without moving the plank.
+
+STEP 1B — PLANK 1 BACKSIDE FLIP PASS (Lid Rules + Divs 1-2 Back Labels!)
+  1) STILL WITHOUT MOVING PLANK 1, pop out ONLY these 3 pieces:
+       - P1-01 (Lid Plate at top-left)
+       - P1-03 (Card Div #1 at top-right) + discard its tiny 3x12mm scrap chip
+       - P1-04 (Card Div #2 at mid-right) + discard its tiny 3x12mm scrap chip
+  2) Optionally stick masking tape onto their clean back faces.
+  3) Flip each of the 3 pieces 180 deg left-to-right (like turning a page)
+     and drop each straight back into ITS OWN HOLE in Plank 1!
+  4) Load rftg_plank1_backside_engrave.svg (microscopic corner dots lock its
+     VisiCut top-left origin to exact (0.00, 0.00)).
+  5) Enter the EXACT SAME top-left (X1, Y1) from Step 1A!
+  6) Map Black -> Engrave (or "Engrave Everything") and Execute!
+     (Engraves Lid Underside Rules + "BASE" on P1-03 + "NW" on P1-04 in 1 pass!)
+
+STEP 2A — PLANK 2 (Front Cut + Engrave)
+  1) Place Plank 2 on the bed (~10 mm border). Load rftg_plank2.svg.
+  2) WRITE DOWN the exact VisiCut top-left (X2, Y2) position!
+  3) Map by Fill color (Black -> Engrave, none -> Cut) and Execute.
+  4) Perform the same poke check BEFORE moving Plank 2!
+
+STEP 2B — PLANK 2 BACKSIDE FLIP PASS (Divs 3-5 Back Labels!)
+  1) STILL WITHOUT MOVING PLANK 2, pop out ONLY the 3 middle-row Card Dividers:
+       - P2-12, P2-13, P2-14 (+ discard their tiny 3x12mm right-edge scrap chips)
+  2) Flip each divider 180 deg left-to-right and drop straight back into ITS OWN HOLE!
+  3) Load rftg_plank2_backside_engrave.svg and enter the EXACT SAME (X2, Y2)
+     from Step 2A!
+  4) Map Black -> Engrave (or "Engrave Everything") and Execute!
+     (Engraves "TGS" on P2-12, "RvI" on P2-13, and "BoW" on P2-14 in 1 pass!)
+
+
+------------------------------------------------------------------------
+4. COMPLETE PARTS DIRECTORY (MATCHES ANNOTATED SVGs & 3D EXPLORER!)
+------------------------------------------------------------------------
+PLANK 1 (10 parts):
+  P1-01 : Lid Plate (170 x 122 mm — Logo top, Rules underside)
+  P1-02 : Base Floor (170 x 122 mm — engraved face UP; Cards front, Goals back)
+  P1-03 : Card Div #1 — Front: "PLY"  | Back: "BASE" (54 mm deep U)
+  P1-04 : Card Div #2 — Front: "BASE" | Back: "NW"   (54 mm deep U)
+  P1-05 : Upper Token Tray End Wall #1 (solid 43 x 36 mm, zero spill notch)
+  P1-06 : Upper Token Tray End Wall #2 (solid 43 x 36 mm, zero spill notch)
+  P1-07 : Front Long Wall (170 x 99 mm, Card Lane outer face)
+  P1-08 : Back Long Wall  (170 x 99 mm, Component Bay outer face / hinge edge)
+  P1-09 : Upper Lift-Out Token Tray Floor (163 x 43 mm, engraved well labels)
+  P1-10 : Upper Token Tray Long Wall #1 (163 x 36 mm)
+
+PLANK 2 (18 parts):
+  P2-01 : Lid Registration Rim Frame (163.2 x 115.2 mm, glues under P1-01 Lid)
+  P2-02 : Lower Goal Div #1 (Large Goals | Small Goals)
+  P2-03 : Lower Goal Div #2 (Small Goals | 3-VP Raised Bay)
+  P2-04 : Upper Token Tray Internal Divider #1 (Base VP | Cubes)
+  P2-05 : 3-VP Raised Platform (33 x 27.5 mm, engraved "9x 3-VP GOALS")
+  P2-06 : 3-VP Riser (30 mm tall — lifts P2-05 false floor so chips sit at rim)
+  P2-07 : Track Cradle Riser #1 (33 mm tall — supports left end of P2-18)
+  P2-08 : Track Cradle Riser #2 (33 mm tall — supports right end of P2-18)
+  P2-09 : Left Short Wall / Bookshelf Spine (122 x 99 mm — engraved title OUT!)
+  P2-10 : Right Short Wall (122 x 99 mm)
+  P2-11 : Main Spine Wall (170 x 96 mm — separates Cards | Component Bay)
+  P2-12 : Card Div #3 — Front: "NW"  | Back: "TGS" (54 mm deep U)
+  P2-13 : Card Div #4 — Front: "TGS" | Back: "RvI" (54 mm deep U)
+  P2-14 : Card Div #5 — Front: "RvI" | Back: "BoW" (54 mm deep U)
+  P2-15 : Lower Track/Goal Spine (164 x 54 mm — separates Goals | Tracks)
+  P2-16 : Upper Token Tray Long Wall #2 (163 x 36 mm)
+  P2-17 : Upper Token Tray Internal Divider #2 (Cubes | BoW Prestige)
+  P2-18 : Raised Track Cradle (164 x 13.5 mm — engraved "6 MILITARY TRACKS (RvI)")
+
+
+------------------------------------------------------------------------
+5. STEP-BY-STEP ASSEMBLY (DRY-FIT FIRST, THEN WOOD GLUE!)
+------------------------------------------------------------------------
+1) DRY-FIT ALL JOINTS BEFORE GLUING to confirm orientation.
+2) BASE FLOOR & LOWER COMPONENT BAY:
+   - Place P1-02 (Base Floor) engraved face UP (Cards front, Goals & Tracks back).
+   - Seat P2-07 & P2-08 (Track Risers) into the 2 back-strip mortises; snap
+     P2-18 ("6 MILITARY TRACKS (RvI)" facing UP) onto their top tabs.
+   - Seat P2-06 (3-VP Riser) into the back-right goal mortise; glue P2-05
+     ("9x 3-VP GOALS" facing UP) flat & centered atop P2-06.
+   - Glue P2-15 (Lower Spine), P2-02 & P2-03 (Goal Dividers), and P2-11
+     (Main Spine Wall) into P1-02 Base Floor.
+3) OUTER 4-WALL RING (Zero Corner Binding!):
+   - Snap P1-07 (Front), P1-08 (Back), P2-09 (Left Bookshelf Spine — title OUT!),
+     and P2-10 (Right) into a ring around P2-11's side tabs.
+   - Glue finger joints & base mortises, drop straight down onto P1-02 Base Floor,
+     and clamp square with rubber bands/masking tape.
+4) 5x EXTRA-DEEP CARD DIVIDERS (Dry-fit removable OR glued):
+   - Drop in Left -> Right matching the Base Floor labels (both faces labeled!):
+       Bay 1 (PLAYERS) | P1-03 | Bay 2 (BASE) | P1-04 | Bay 3 (NW) | P2-12 |
+       Bay 4 (TGS) | P2-13 | Bay 5 (RvI) | P2-14 | Bay 6 (BoW)
+5) UPPER LIFT-OUT TOKEN TRAY:
+   - Glue P1-10 & P2-16 (Long Walls), P1-05 & P1-06 (solid End Walls), and
+     P2-04 & P2-17 (Dividers) onto P1-09 (Tray Floor, engraved text UP).
+   - Rests smoothly on the Z=57 mm Lower Setup walls!
+6) SELF-ALIGNING LID ASSEMBLY:
+   - Drop P2-01 (Lid Registration Rim) inside the top rim of the finished box.
+   - Apply wood glue on the TOP edge of P2-01 (stay 2 mm clear of outer edge!).
+   - Place P1-01 (Lid Plate) face-up (underside rules facing DOWN inside rim),
+     align flush with all 4 outer box edges, and weight down until dry.
+7) CLOSURE:
+   - Ready immediately with 1 rubber band / silicone X-band; flat back seam
+     (P1-08 + P1-01) is ready for mini brass hinges + front clasp later.

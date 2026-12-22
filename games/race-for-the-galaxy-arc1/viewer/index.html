@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Race for the Galaxy (Arc 1) — 3D Big Box CAD &amp; Assembly Viewer</title>
+  <style>
+    :root {
+      --bg: #0f1218;
+      --card: #161b24;
+      --card-glass: rgba(22, 27, 36, 0.90);
+      --secondary: rgba(34, 42, 56, 0.65);
+      --fg: #eef2f7;
+      --muted: #9aa6b8;
+      --border: #2a3342;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --accent-blue: #3b82f6;
+      --accent-blue-bg: rgba(59, 130, 246, 0.14);
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    html.light {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --card-glass: rgba(255, 255, 255, 0.92);
+      --secondary: rgba(241, 245, 249, 0.85);
+      --fg: #18202c;
+      --muted: #5a6678;
+      --border: #d8d5cc;
+      --primary: #1d4ed8;
+      --primary-fg: #ffffff;
+      --accent-blue: #0066ff;
+      --accent-blue-bg: rgba(0, 102, 255, 0.10);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1160px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .header h1 { margin: 0; font-size: 1.08rem; font-weight: 650; letter-spacing: -0.01em; }
+    .header p { margin: 3px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 4px 9px; border-radius: 6px; background: var(--card); border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums;
+    }
+    .card {
+      border-radius: 12px; border: 1px solid var(--border); background: var(--card); overflow: hidden;
+    }
+    .card-pad { padding: 12px; }
+    .controls {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); font-size: 0.76rem;
+    }
+    .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .slider-label { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+    input[type="range"] { width: 130px; accent-color: var(--primary); cursor: pointer; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .btn {
+      appearance: none; font-family: inherit; font-size: 0.75rem; font-weight: 500;
+      padding: 5px 9px; border-radius: 6px; border: 1px solid var(--border);
+      background: transparent; color: var(--fg); cursor: pointer;
+      transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+    .btn-glass { background: var(--card-glass); backdrop-filter: blur(4px); }
+    .btn-sq { width: 28px; height: 28px; padding: 0; font-weight: 700; display: grid; place-items: center; }
+
+    .inspector {
+      padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--secondary);
+      font-size: 0.76rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .inspector-info { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+    .badge {
+      padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-weight: 700;
+      font-size: 0.72rem; background: var(--primary); color: var(--primary-fg); flex-shrink: 0;
+    }
+    .badge-blue { background: #0066ff; color: #ffffff; }
+    .muted { color: var(--muted); }
+    .hidden { display: none !important; }
+
+    .viewport { position: relative; width: 100%; height: 500px; user-select: none; overflow: hidden; }
+    @media (max-width: 640px) { .viewport { height: 400px; } }
+    canvas { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+    canvas:active { cursor: grabbing; }
+    #pinLayer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .pin-badge {
+      position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer;
+      user-select: none; padding: 2px 5px; border-radius: 4px; font-family: var(--font-mono);
+      font-size: 10px; font-weight: 700; border: 1px solid rgba(0, 102, 255, 0.65);
+      background: var(--card-glass); color: var(--accent-blue);
+      transition: transform 100ms ease, background-color 100ms ease, opacity 100ms ease;
+    }
+    .pin-badge:hover { transform: translate(-50%, -50%) scale(1.12); z-index: 40; }
+    .pin-badge.hi {
+      background: #0066ff; color: #ffffff; border-color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35); transform: translate(-50%, -50%) scale(1.10); z-index: 30;
+    }
+    .pin-badge.dim { color: var(--muted); border-color: var(--border); opacity: 0.55; }
+
+    .cam-bar { position: absolute; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; z-index: 20; }
+    .zoom-bar { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 5px; z-index: 20; }
+    .dims-hud {
+      position: absolute; bottom: 12px; left: 12px; padding: 6px 10px; border-radius: 8px;
+      background: var(--card-glass); border: 1px solid var(--border); font-family: var(--font-mono);
+      font-size: 0.74rem; pointer-events: none; z-index: 20;
+    }
+    .dims-hud strong { color: var(--fg); }
+
+    .dir-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 960px) { .dir-grid { grid-template-columns: 1fr; } }
+    .section-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px;
+      font-size: 0.72rem; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted);
+    }
+    .part-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+    @media (max-width: 580px) { .part-list { grid-template-columns: 1fr; } }
+    .part-btn {
+      text-align: left; padding: 6px 8px; border-radius: 7px; border: 1px solid var(--border);
+      background: transparent; color: var(--fg); cursor: pointer; display: flex; align-items: flex-start;
+      gap: 7px; min-width: 0; font-family: inherit; font-size: 0.75rem;
+      transition: border-color 120ms ease, background-color 120ms ease;
+    }
+    .part-btn:hover, .part-btn.selected { border-color: #0066ff; }
+    .part-btn.selected { background: var(--accent-blue-bg); }
+    .part-pid { font-family: var(--font-mono); font-weight: 700; color: var(--accent-blue); flex-shrink: 0; }
+    .part-meta { min-width: 0; flex: 1; }
+    .part-name { font-weight: 600; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .part-desc { font-size: 0.68rem; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .legend-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px 10px; font-size: 0.74rem; }
+    @media (max-width: 960px) { .legend-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .legend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .legend-item { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .swatch { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; border: 1px solid rgba(0, 0, 0, 0.28); }
+    .legend-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>Race for the Galaxy (Arc 1) — Design 2 Final 3D CAD &amp; Assembly Map</h1>
+        <p>Part IDs <strong class="mono" style="color:var(--fg)">P1-01..P2-18</strong> match the blue annotations in the SVGs &middot; Drag to orbit, scroll to zoom, click any part to highlight</p>
+      </div>
+      <div class="header-right">
+        <span class="pill">170 &times; 122 &times; 105 mm (L+W+H = 397 mm)</span>
+        <button id="btnTheme" class="btn">Light / Dark</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="controls">
+        <div class="ctrl-group">
+          <label class="slider-label">
+            <span>Explode</span>
+            <input id="explodeSlider" type="range" min="0" max="100" value="72" />
+            <span id="explodeVal" class="mono muted" style="width:36px">72%</span>
+          </label>
+          <button data-preset-ex="0" class="btn">Closed</button>
+          <button data-preset-ex="75" class="btn">Exploded</button>
+          <button id="btnWoodMode" class="btn">Wood Assembly View</button>
+        </div>
+        <div class="ctrl-group">
+          <button id="btnPartPins" class="btn active">Part IDs (P1/P2)</button>
+          <button id="btnFlipLid" class="btn">Flip Lid (Rules)</button>
+          <button id="btnComponents" class="btn active">Game Pieces</button>
+          <button id="btnRetail" class="btn">Retail Ghost</button>
+        </div>
+      </div>
+
+      <div class="inspector">
+        <div id="selectedInfo" class="inspector-info"></div>
+        <button id="btnClearSel" class="btn hidden">Clear Highlight</button>
+      </div>
+
+      <div class="viewport">
+        <canvas id="glCanvas"></canvas>
+        <div id="pinLayer"></div>
+
+        <div class="cam-bar">
+          <button data-cam="iso" class="btn btn-glass">Iso</button>
+          <button data-cam="top" class="btn btn-glass">Top</button>
+          <button data-cam="spine" class="btn btn-glass">Bookshelf Spine</button>
+          <button data-cam="back" class="btn btn-glass">Back / Risers</button>
+          <button data-cam="lid" class="btn btn-glass">Lid Rules</button>
+        </div>
+
+        <div class="zoom-bar">
+          <button id="zoomIn" class="btn btn-glass btn-sq">+</button>
+          <button id="zoomOut" class="btn btn-glass btn-sq">&minus;</button>
+        </div>
+
+        <div class="dims-hud">
+          <div><strong>Design 2: Single-Shell Portrait (FINAL)</strong></div>
+          <div class="muted">170 &times; 122 &times; 105 mm &middot; L+W+H = <strong>397 mm</strong> &middot; 2.18 L &middot; 2 Planks</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dir-grid">
+      <div class="card card-pad">
+        <div class="section-head">
+          <span>Plank 1 Parts (P1-01 .. P1-10)</span>
+          <span class="mono" style="text-transform:none">rftg_plank1.svg</span>
+        </div>
+        <div id="plank1List" class="part-list"></div>
+      </div>
+      <div class="card card-pad">
+        <div class="section-head">
+          <span>Plank 2 Parts (P2-01 .. P2-18)</span>
+          <span class="mono" style="text-transform:none">rftg_plank2.svg</span>
+        </div>
+        <div id="plank2List" class="part-list"></div>
+      </div>
+    </div>
+
+    <div class="card card-pad">
+      <div class="section-head">
+        <span>Game Pieces Legend (Card Bays: Players &rarr; Base &rarr; New Worlds &rarr; TGS &rarr; RvI &rarr; BoW)</span>
+      </div>
+      <div id="legendGrid" class="legend-grid"></div>
+    </div>
+  </div>
+
+<script>
+const MAT = {
+  wood_outer:  [222, 188, 138],
+  wood_inner:  [200, 162, 110],
+  wood_tray:   [236, 208, 164],
+  wood_rim:    [176, 136,  86],
+  wood_lid:    [228, 198, 150],
+  wood_riser:  [184, 146,  98],
+  highlight:   [ 32, 148, 255],
+  card_base:   [ 52, 108, 184],
+  card_player: [ 92,  76, 158],
+  card_nw:     [ 46, 168, 158],
+  card_tgs:    [218, 142,  44],
+  card_rvi:    [196,  62,  66],
+  card_bow:    [138,  78, 178],
+  goal_large:  [232, 196,  68],
+  goal_small:  [228, 162,  64],
+  tracks:      [ 72,  82,  96],
+  disk:        [196,  64,  72],
+  vp_base:     [236, 210,  96],
+  vp_3:        [ 88, 178, 112],
+  cubes:       [ 58, 148, 212],
+  prestige:    [154,  86, 210],
+};
+
+const PART_INFO = {
+  "P1-01": { plank: 1, name: "Lid Plate", dims: "170×122 mm", desc: "Top face has engraved logo; flip 180° in Plank 1 hole to engrave underside rules." },
+  "P1-02": { plank: 1, name: "Base Floor", dims: "170×122 mm", desc: "Engraved cleanup labels FACE UP (Cards front, Goals & Tracks at back)." },
+  "P1-03": { plank: 1, name: "Card Div #1 (PLY | BASE)", dims: "68×92 mm", desc: "Extra-deep 54mm U-scoop (59% of card); flip in hole for backside! Front: PLY, Back: BASE." },
+  "P1-04": { plank: 1, name: "Card Div #2 (BASE | NW)", dims: "68×92 mm", desc: "Extra-deep 54mm U-scoop; flip in hole for backside! Front: BASE, Back: NW." },
+  "P1-05": { plank: 1, name: "Tray End Wall #1", dims: "43×36 mm", desc: "Solid full-height Left end wall of Upper Lift-Out Token Tray (zero spill risk)." },
+  "P1-06": { plank: 1, name: "Tray End Wall #2", dims: "43×36 mm", desc: "Solid full-height Right end wall of Upper Lift-Out Token Tray." },
+  "P1-07": { plank: 1, name: "Front Long Wall", dims: "170×99 mm", desc: "Solid Card Lane exterior wall (zero divider slots on outside)." },
+  "P1-08": { plank: 1, name: "Back Long Wall", dims: "170×99 mm", desc: "Component Bay exterior wall & flat hinge-ready seam along top edge." },
+  "P1-09": { plank: 1, name: "Upper Tray Floor", dims: "163×43 mm", desc: "Solid floor of Lift-Out Token Tray; engraved BASE VP | 24 CUBES | BoW PRESTIGE." },
+  "P1-10": { plank: 1, name: "Tray Long Wall #1", dims: "163×36 mm", desc: "Front long wall of Upper Lift-Out Token Tray (with 2 divider mortises)." },
+
+  "P2-01": { plank: 2, name: "Lid Registration Rim", dims: "163×115 mm", desc: "6mm wide rectangular frame glued centered under P1-01 Lid; seals box & stops wobble." },
+  "P2-02": { plank: 2, name: "Lower Goal Div #1", dims: "28×54 mm", desc: "Separates Large Goals (+ Leader + Takeover) from Small Goals in lower bay." },
+  "P2-03": { plank: 2, name: "Lower Goal Div #2", dims: "28×54 mm", desc: "Separates Small Goals from the raised 3-VP Goal Chips bay." },
+  "P2-04": { plank: 2, name: "Tray Divider #1", dims: "37×36 mm", desc: "Separates Base VP Chips well from 24 Cubes + 3 Mil well inside Upper Tray." },
+  "P2-05": { plank: 2, name: "3-VP Raised Platform", dims: "33×27.5 mm", desc: "False floor glued flat atop P2-06 riser so 9x 3-VP chips sit flush at top rim." },
+  "P2-06": { plank: 2, name: "3-VP Riser", dims: "27.5×30 mm", desc: "Vertical riser seated in Base Floor; lifts P2-05 platform 30mm above hollow space." },
+  "P2-07": { plank: 2, name: "Track Riser #1", dims: "13.5×33 mm", desc: "Left vertical riser lifting P2-18 Track Cradle 33mm above hollow space." },
+  "P2-08": { plank: 2, name: "Track Riser #2", dims: "13.5×33 mm", desc: "Right vertical riser lifting P2-18 Track Cradle 33mm above hollow space." },
+  "P2-09": { plank: 2, name: "Left Wall (Spine)", dims: "122×99 mm", desc: "Bookshelf Spine short wall — engraved RACE FOR THE GALAXY title faces OUT!" },
+  "P2-10": { plank: 2, name: "Right Short Wall", dims: "122×99 mm", desc: "Right outer short wall with top & bottom Main Spine mortises." },
+  "P2-11": { plank: 2, name: "Main Spine Wall", dims: "170×96 mm", desc: "Full-length structural wall separating Portrait Cards (69mm) from Component Bay (44mm)." },
+  "P2-12": { plank: 2, name: "Card Div #3 (NW | TGS)", dims: "68×92 mm", desc: "Extra-deep 54mm U-scoop; flip in hole for backside! Front: NW, Back: TGS." },
+  "P2-13": { plank: 2, name: "Card Div #4 (TGS | RvI)", dims: "68×92 mm", desc: "Extra-deep 54mm U-scoop; flip in hole for backside! Front: TGS, Back: RvI." },
+  "P2-14": { plank: 2, name: "Card Div #5 (RvI | BoW)", dims: "68×92 mm", desc: "Extra-deep 54mm U-scoop; flip in hole for backside! Front: RvI, Back: BoW." },
+  "P2-15": { plank: 2, name: "Lower Track Spine", dims: "164×54 mm", desc: "Separates Goals from the 6 Military Tracks; Upper Token Tray rests on its top edge." },
+  "P2-16": { plank: 2, name: "Tray Long Wall #2", dims: "163×36 mm", desc: "Back long wall of Upper Lift-Out Token Tray (with 2 divider mortises)." },
+  "P2-17": { plank: 2, name: "Tray Divider #2", dims: "37×36 mm", desc: "Separates 24 Cubes well from reserved BoW Prestige + 11 Mil well inside Upper Tray." },
+  "P2-18": { plank: 2, name: "Raised Track Cradle", dims: "164×13.5 mm", desc: "False floor snapped onto P2-07 & P2-08 risers; holds 6 Military Tracks flush at rim." },
+};
+
+const LEGEND = [
+  ["card_player", "Bay 1: Players (22mm)"],
+  ["card_base",   "Bay 2: Base Deck (45mm)"],
+  ["card_nw",     "Bay 3: New Worlds (3mm)"],
+  ["card_tgs",    "Bay 4: TGS (10mm)"],
+  ["card_rvi",    "Bay 5: RvI (18mm)"],
+  ["card_bow",    "Bay 6: BoW (23.5mm)"],
+  ["goal_large",  "8 Large Goals + Leader"],
+  ["goal_small",  "12 Small Goals"],
+  ["tracks",      "6 Military Tracks"],
+  ["vp_base",     "Base VP Chips"],
+  ["vp_3",        "9x 3-VP Goal Chips"],
+  ["cubes",       "24 Cubes + 3 Mil"],
+  ["prestige",    "BoW Prestige + 11 Mil"],
+  ["disk",        "Takeover Disk (Ø37)"],
+];
+
+function box(x0, y0, z0, x1, y1, z1, mat, pid = null, ex = [0, 0, 0], flags = {}) {
+  return { x0, y0, z0, x1, y1, z1, mat, pid, ex, ...flags };
+}
+
+function buildDesign2Final() {
+  const t = 3.0, L = 170, W = 122, H = 105;
+  const parts = [];
+  parts.push(box(0, 0, 0, L, W, 3, "wood_outer", "P1-02", [0, 0, 0]));
+  parts.push(box(0, 0, 3, L, 3, 102, "wood_outer", "P1-07", [0, -10, 0]));
+  parts.push(box(0, W - 3, 3, L, W, 102, "wood_outer", "P1-08", [0, 10, 0]));
+  parts.push(box(0, 3, 3, 3, W - 3, 102, "wood_outer", "P2-09", [-12, 0, 0], { isSpineWall: true }));
+  parts.push(box(L - 3, 3, 3, L, W - 3, 102, "wood_outer", "P2-10", [12, 0, 0]));
+  parts.push(box(3, 72, 3, L - 3, 75, 99, "wood_inner", "P2-11", [0, 0, 0]));
+
+  const bays = [
+    ["card_player", 22.0, 26.8, "P1-03", false],
+    ["card_base",   45.0, 53.4, "P1-04", false],
+    ["card_nw",      3.0,  5.0, "P2-12", false],
+    ["card_tgs",    10.0, 13.0, "P2-13", false],
+    ["card_rvi",    18.0, 22.2, "P2-14", false],
+    ["card_bow",    23.5, 28.6, null,    true],
+  ];
+  let bx = 3.0;
+  bays.forEach(([mat, th, bw, divPid, isBoW]) => {
+    const cx = bx + (bw - th) / 2.0;
+    parts.push(box(cx, 4.0, 3.0, cx + th, 71.0, 96.0, mat, null, [0, 0, 52], { isComp: true, isBoW }));
+    bx += bw;
+    if (divPid) {
+      const exD = [0, 0, 26];
+      parts.push(box(bx, 3.6, 3.0,  bx + t, 72.0, 41.0, "wood_inner", divPid, exD));
+      parts.push(box(bx, 3.6, 41.0, bx + t, 18.8, 95.0, "wood_inner", divPid, exD, { noPin: true }));
+      parts.push(box(bx, 56.8, 41.0, bx + t, 72.0, 95.0, "wood_inner", divPid, exD, { noPin: true }));
+      bx += t;
+    }
+  });
+
+  parts.push(box(3, 102.5, 3, L - 3, 105.5, 57, "wood_inner", "P2-15", [0, 0, 0]));
+  parts.push(box(81, 75, 3, 84, 102.5, 57, "wood_inner", "P2-02", [0, 0, 0]));
+  parts.push(box(131, 75, 3, 134, 102.5, 57, "wood_inner", "P2-03", [0, 0, 0]));
+  parts.push(box(28, 105.5, 3, 31, 119, 36, "wood_riser", "P2-07", [0, 0, 0]));
+  parts.push(box(139, 105.5, 3, 142, 119, 36, "wood_riser", "P2-08", [0, 0, 0]));
+  parts.push(box(3, 105.5, 36, L - 3, 119, 39, "wood_riser", "P2-18", [0, 0, 16]));
+  parts.push(box(149, 75, 3, 152, 102.5, 33, "wood_riser", "P2-06", [0, 0, 0]));
+  parts.push(box(134, 75, 33, 167, 102.5, 36, "wood_riser", "P2-05", [0, 0, 16]));
+
+  const exL = [0, 0, 50];
+  parts.push(box(5, 106.2, 39, 165, 118.2, 57, "tracks", null, [0, 0, 62], { isComp: true }));
+  parts.push(box(4, 76.5, 3, 80, 95, 54, "goal_large", null, exL, { isComp: true }));
+  parts.push(box(22, 96.5, 3, 59, 98.8, 40, "disk", null, [0, 0, 56], { isComp: true }));
+  parts.push(box(85, 76.5, 3, 130, 101, 54, "goal_small", null, exL, { isComp: true }));
+  parts.push(box(138, 76.5, 36, 163, 101, 54, "vp_3", null, [0, 0, 58], { isComp: true }));
+
+  const exTr = [0, 0, 100];
+  parts.push(box(3.5, 75.5, 57.5, 166.5, 118.5, 60.5, "wood_tray", "P1-09", exTr));
+  parts.push(box(3.5, 75.5, 60.5, 166.5, 78.5, 96.5, "wood_tray", "P1-10", exTr));
+  parts.push(box(3.5, 115.5, 60.5, 166.5, 118.5, 96.5, "wood_tray", "P2-16", exTr));
+  parts.push(box(3.5, 78.5, 60.5, 6.5, 115.5, 96.5, "wood_tray", "P1-05", exTr));
+  parts.push(box(163.5, 78.5, 60.5, 166.5, 115.5, 96.5, "wood_tray", "P1-06", exTr));
+  parts.push(box(72.5, 78.5, 60.5, 75.5, 115.5, 96.5, "wood_inner", "P2-04", exTr));
+  parts.push(box(113.5, 78.5, 60.5, 116.5, 115.5, 96.5, "wood_inner", "P2-17", exTr));
+
+  const exTk = [0, 0, 116];
+  parts.push(box(9, 81, 60.5, 70, 113, 81.5, "vp_base", null, exTk, { isComp: true }));
+  parts.push(box(77.5, 81, 60.5, 111.5, 113, 80.5, "cubes", null, exTk, { isComp: true }));
+  parts.push(box(118.5, 81, 60.5, 161, 113, 81.5, "prestige", null, exTk, { isComp: true, isBoW: true }));
+
+  const exLid = [0, 0, 158];
+  const rw = 6.0;
+  parts.push(box(3.4, 3.4, 99, L - 3.4, 3.4 + rw, 102, "wood_rim", "P2-01", exLid, { isLid: true }));
+  parts.push(box(3.4, W - 3.4 - rw, 99, L - 3.4, W - 3.4, 102, "wood_rim", "P2-01", exLid, { isLid: true, noPin: true }));
+  parts.push(box(3.4, 3.4 + rw, 99, 3.4 + rw, W - 3.4 - rw, 102, "wood_rim", "P2-01", exLid, { isLid: true, noPin: true }));
+  parts.push(box(L - 3.4 - rw, 3.4 + rw, 99, L - 3.4, W - 3.4 - rw, 102, "wood_rim", "P2-01", exLid, { isLid: true, noPin: true }));
+  parts.push(box(0, 0, 102, L, W, 105, "wood_lid", "P1-01", exLid, { isLid: true, isLidPlate: true }));
+
+  return { dims: [L, W, H], lidCenterZ: 102.5, parts };
+}
+
+const MODEL = buildDesign2Final();
+
+function createLogoTexture(compact = false) {
+  const c = document.createElement("canvas");
+  c.width = 1024; c.height = 1024;
+  const g = c.getContext("2d");
+  const w = 1024, h = 640;
+  g.scale(1, 1024 / h);
+  g.fillStyle = "#e6c89a";
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = "rgba(150, 102, 48, 0.08)"; g.lineWidth = 2;
+  for (let y = 8; y < h; y += 12) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+
+  const burn = "#321c0b", soft = "rgba(62, 36, 16, 0.80)";
+  const m = compact ? 74 : 44, ch = compact ? 42 : 38;
+  g.strokeStyle = soft; g.lineWidth = 5;
+  g.beginPath();
+  g.moveTo(m + ch, m); g.lineTo(w - m - ch, m); g.lineTo(w - m, m + ch);
+  g.lineTo(w - m, h - m - ch); g.lineTo(w - m - ch, h - m); g.lineTo(m + ch, h - m);
+  g.lineTo(m, h - m - ch); g.lineTo(m, m + ch); g.closePath();
+  g.stroke();
+
+  g.strokeStyle = soft; g.lineWidth = 4;
+  const cyArc = compact ? h / 2 : h / 2 - 18;
+  const ryArc = compact ? 175 : 196;
+  g.beginPath(); g.ellipse(w / 2, cyArc, 385, ryArc, 0, -Math.PI * 0.84, -Math.PI * 0.16); g.stroke();
+  g.beginPath(); g.ellipse(w / 2, cyArc, 385, ryArc, 0,  Math.PI * 0.16,  Math.PI * 0.84); g.stroke();
+
+  function drawSciFiWord(txt, cx, cy, sizePx, stretchX, slant, track, col) {
+    g.save();
+    g.translate(cx, cy);
+    g.transform(stretchX, 0, -slant, 1, 0, 0);
+    g.font = `900 ${sizePx}px 'Arial Black', 'Segoe UI', sans-serif`;
+    g.fillStyle = col; g.textBaseline = "middle"; g.textAlign = "left";
+    const ws = [...txt].map(ch => g.measureText(ch).width);
+    const tot = ws.reduce((a, b) => a + b, 0) + track * (txt.length - 1);
+    let x = -tot / 2;
+    [...txt].forEach((ch, i) => { g.fillText(ch, x, 0); x += ws[i] + track; });
+    g.restore();
+  }
+
+  drawSciFiWord("RACE",    w / 2, h / 2 - 102, 92, 1.24, 0.21, 14, burn);
+  drawSciFiWord("FOR THE", w / 2, h / 2 - 18,  28, 1.18, 0.16,  8, burn);
+  g.strokeStyle = soft; g.lineWidth = 4;
+  g.beginPath(); g.moveTo(w / 2 - 295, h / 2 - 18); g.lineTo(w / 2 - 130, h / 2 - 18); g.stroke();
+  g.beginPath(); g.moveTo(w / 2 + 130, h / 2 - 18); g.lineTo(w / 2 + 295, h / 2 - 18); g.stroke();
+  drawSciFiWord("GALAXY",  w / 2, h / 2 + 68,  92, 1.16, 0.21, 10, burn);
+  if (!compact) {
+    drawSciFiWord("BASE  +  FIRST ARC EXPANSIONS", w / 2, h / 2 + 230, 18, 1.12, 0.10, 4, soft);
+  }
+  return c;
+}
+
+function createLidBottomTexture() {
+  const c = document.createElement("canvas");
+  c.width = 1024; c.height = 1024;
+  const g = c.getContext("2d");
+  const w = 1024, h = 640;
+  g.scale(1, 1024 / h);
+  g.fillStyle = "#e6c89a";
+  g.fillRect(0, 0, w, h);
+  g.strokeStyle = "rgba(150, 102, 48, 0.08)"; g.lineWidth = 2;
+  for (let y = 8; y < h; y += 12) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  const burn = "#3b2310", soft = "rgba(74, 44, 20, 0.72)";
+  const ix = 68, iy = 54, iw = w - 136, ih = h - 108;
+  g.strokeStyle = soft; g.lineWidth = 3;
+  g.strokeRect(ix, iy, iw, ih);
+  g.beginPath(); g.moveTo(ix + iw / 2, iy + 18); g.lineTo(ix + iw / 2, iy + ih - 18); g.stroke();
+
+  function section(x, y, title, rows) {
+    g.fillStyle = "rgba(62, 36, 16, 0.88)";
+    g.fillRect(x, y, iw / 2 - 36, 30);
+    g.font = "800 19px 'Segoe UI', Arial, sans-serif";
+    g.fillStyle = "#f2d8ae"; g.textBaseline = "middle";
+    g.fillText(title, x + 10, y + 16);
+    y += 44;
+    rows.forEach(([b, r]) => {
+      g.font = "700 17px 'Segoe UI', Arial, sans-serif"; g.fillStyle = burn; g.fillText(b, x, y);
+      const bw = g.measureText(b).width;
+      g.font = "500 17px 'Segoe UI', Arial, sans-serif"; g.fillText(r, x + bw, y);
+      y += 28;
+    });
+    return y + 14;
+  }
+  let y1 = iy + 22;
+  y1 = section(ix + 18, y1, "SETUP", [
+    ["VP Pool: ", "12 VP / player (24/36/48/60/72)"],
+    ["  10-VP: ", "Final round only  |  BoW: +5 VP"],
+    ["Start Hand: ", "Deal 6 cards \u2192 keep 4"],
+    ["Start World: ", "1 random (or 1 Red + 1 Blue,"],
+    ["  ", "pick 1 while viewing 6 cards)"],
+    ["2P Adv: ", "9 action cards, pick 2 / round"],
+    ["Goals (TGS+): ", "2 Most (5 VP) + 4 First (3 VP)"],
+  ]);
+  section(ix + 18, y1, "ENDGAME & TIEBREAKER", [
+    ["Triggers: ", "12+ tableau cards OR"],
+    ["  ", "VP pool empty (finish round)"],
+    ["Tiebreaker: ", "Most (cards in hand +"],
+    ["  ", "goods on worlds) remaining"],
+  ]);
+  section(ix + iw / 2 + 18, iy + 22, "TRICKY RULES", [
+    ["Hand Limit: ", "10 cards (checked ONLY at"],
+    ["  ", "end of round, after Produce)"],
+    ["Cost Floor: ", "Min cost 0 (no card refund)"],
+    ["Windfall: ", "Good on Settle; Produce bonus"],
+    ["  ", "covers max 1 windfall world"],
+    ["Consume: ", "Mandatory if you have valid"],
+    ["  ", "goods & unused Consume powers"],
+    ["First Tie: ", "Same phase \u2192 1 tile, others"],
+    ["  ", "take a 3-VP chip (permanent)"],
+    ["Most Tie: ", "Strictly pass to steal; game-"],
+    ["  ", "end tie \u2192 non-holder +3 VP"],
+    ["Takeover: ", "Atk Mil \u2265 Def + Mil (ties\u2192Atk)"],
+    ["Prestige: ", "Unspent Prestige = 1 VP each"],
+  ]);
+  return c;
+}
+
+function mat4Mul(a, b) {
+  const o = new Float32Array(16);
+  for (let c = 0; c < 4; c++)
+    for (let r = 0; r < 4; r++)
+      o[c * 4 + r] = a[0 * 4 + r] * b[c * 4 + 0] + a[1 * 4 + r] * b[c * 4 + 1] + a[2 * 4 + r] * b[c * 4 + 2] + a[3 * 4 + r] * b[c * 4 + 3];
+  return o;
+}
+function mat4Perspective(fovRad, aspect, near, far) {
+  const f = 1 / Math.tan(fovRad / 2), nf = 1 / (near - far);
+  return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0]);
+}
+function mat4LookAt(eye, tgt, up) {
+  let zx = eye[0] - tgt[0], zy = eye[1] - tgt[1], zz = eye[2] - tgt[2], zl = Math.hypot(zx, zy, zz); zx /= zl; zy /= zl; zz /= zl;
+  let xx = up[1] * zz - up[2] * zy, xy = up[2] * zx - up[0] * zz, xz = up[0] * zy - up[1] * zx, xl = Math.hypot(xx, xy, xz); xx /= xl; xy /= xl; xz /= xl;
+  let yx = zy * xz - zz * xy, yy = zz * xx - zx * xz, yz = zx * xy - zy * xx;
+  return new Float32Array([
+    xx, yx, zx, 0, xy, yy, zy, 0, xz, yz, zz, 0,
+    -(xx * eye[0] + xy * eye[1] + xz * eye[2]), -(yx * eye[0] + yy * eye[1] + yz * eye[2]), -(zx * eye[0] + zy * eye[1] + zz * eye[2]), 1
+  ]);
+}
+function projectWorldToScreen(mvp, pt, cssW, cssH) {
+  const x = pt[0], y = pt[1], z = pt[2];
+  const cx = mvp[0] * x + mvp[4] * y + mvp[8] * z + mvp[12];
+  const cy = mvp[1] * x + mvp[5] * y + mvp[9] * z + mvp[13];
+  const cz = mvp[2] * x + mvp[6] * y + mvp[10] * z + mvp[14];
+  const cw = mvp[3] * x + mvp[7] * y + mvp[11] * z + mvp[15];
+  if (cw <= 0.001) return null;
+  return { x: (cx / cw * 0.5 + 0.5) * cssW, y: (1 - (cy / cw * 0.5 + 0.5)) * cssH, z: cz / cw };
+}
+
+let canvas = document.getElementById("glCanvas");
+const pinLayer = document.getElementById("pinLayer");
+let gl = null, ctx2d = null, useGL = false;
+try { gl = canvas.getContext("webgl", { antialias: true, alpha: true, preserveDrawingBuffer: true }) || canvas.getContext("experimental-webgl", { preserveDrawingBuffer: true }); } catch (e) { gl = null; }
+
+function switchTo2DFallback() {
+  useGL = false;
+  gl = null;
+  const fresh = canvas.cloneNode(false);
+  canvas.parentNode.replaceChild(fresh, canvas);
+  canvas = fresh;
+  bindCanvasEvents(canvas);
+  ctx2d = canvas.getContext("2d");
+}
+
+const state = {
+  explode: 0.72, flipLid: false, showRetail: false, showComp: true, showPins: true,
+  selectedPid: null, hoverPid: null, az: -0.66, el: 0.48, dist: 500, animFlip: 0.0,
+};
+
+const VS = `
+  attribute vec3 aPos; attribute vec3 aNorm; attribute vec3 aCol; attribute vec2 aUV;
+  uniform mat4 uMVP; varying vec3 vNorm; varying vec3 vCol; varying vec2 vUV;
+  void main() { gl_Position = uMVP * vec4(aPos, 1.0); vNorm = aNorm; vCol = aCol; vUV = aUV; }
+`;
+const FS = `
+  precision mediump float;
+  uniform int uMode; uniform sampler2D uTex;
+  varying vec3 vNorm; varying vec3 vCol; varying vec2 vUV;
+  void main() {
+    if (uMode == 2) { gl_FragColor = vec4(vCol, 0.86); return; }
+    vec3 n = normalize(vNorm);
+    vec3 l1 = normalize(vec3(-0.42, -0.52, 0.74));
+    vec3 l2 = normalize(vec3( 0.55,  0.40, 0.45));
+    float shade = 0.52 + max(dot(n, l1), 0.0) * 0.55 + max(dot(n, l2), 0.0) * 0.22;
+    vec3 base = (uMode == 1) ? texture2D(uTex, vUV).rgb : vCol;
+    gl_FragColor = vec4(base * shade, 1.0);
+  }
+`;
+
+let prog, loc, texTop, texBot, texSpine, bufPos, bufNorm, bufCol, bufUV;
+function initGL() {
+  if (gl && !gl.isContextLost()) {
+    try {
+      const comp = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); return s; };
+      prog = gl.createProgram();
+      gl.attachShader(prog, comp(gl.VERTEX_SHADER, VS));
+      gl.attachShader(prog, comp(gl.FRAGMENT_SHADER, FS));
+      gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS) || gl.isContextLost()) throw new Error("link fail");
+      gl.useProgram(prog);
+      loc = {
+        aPos: gl.getAttribLocation(prog, "aPos"), aNorm: gl.getAttribLocation(prog, "aNorm"),
+        aCol: gl.getAttribLocation(prog, "aCol"), aUV: gl.getAttribLocation(prog, "aUV"),
+        uMVP: gl.getUniformLocation(prog, "uMVP"), uMode: gl.getUniformLocation(prog, "uMode"),
+        uTex: gl.getUniformLocation(prog, "uTex"),
+      };
+      bufPos = gl.createBuffer(); bufNorm = gl.createBuffer(); bufCol = gl.createBuffer(); bufUV = gl.createBuffer();
+      const upTex = cnv => {
+        const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cnv);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        return tx;
+      };
+      texTop   = upTex(createLogoTexture(false));
+      texSpine = upTex(createLogoTexture(true));
+      texBot   = upTex(createLidBottomTexture());
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL);
+      gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.0, 1.0);
+      if (gl.isContextLost()) throw new Error("context lost");
+      canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); switchTo2DFallback(); render(); });
+      useGL = true; return;
+    } catch (e) { switchTo2DFallback(); return; }
+  }
+  switchTo2DFallback();
+}
+
+function getActivePid() { return state.hoverPid || state.selectedPid; }
+
+function pushBox(batches, lines, pins, b, ef, flipAngle) {
+  const [L, W] = MODEL.dims;
+  const cx = L / 2, cy = W / 2;
+  const dx = b.ex[0] * ef, dy = b.ex[1] * ef, dz = b.ex[2] * ef;
+  const x0 = b.x0 + dx - cx, x1 = b.x1 + dx - cx, y0 = b.y0 + dy - cy, y1 = b.y1 + dy - cy, z0 = b.z0 + dz, z1 = b.z1 + dz;
+  const pivotZ = MODEL.lidCenterZ + dz + (flipAngle > 0.01 ? 14 * Math.sin(flipAngle) : 0);
+  const cosF = Math.cos(flipAngle), sinF = Math.sin(flipAngle);
+  const xf = p => (!b.isLid || flipAngle === 0) ? p : [p[0], p[1] * cosF - (p[2] - pivotZ) * sinF, p[1] * sinF + (p[2] - pivotZ) * cosF + pivotZ];
+  const xn = n => (!b.isLid || flipAngle === 0) ? n : [n[0], n[1] * cosF - n[2] * sinF, n[1] * sinF + n[2] * cosF];
+
+  const c = [
+    xf([x0, y0, z0]), xf([x1, y0, z0]), xf([x1, y1, z0]), xf([x0, y1, z0]),
+    xf([x0, y0, z1]), xf([x1, y0, z1]), xf([x1, y1, z1]), xf([x0, y1, z1]),
+  ];
+
+  const active = getActivePid();
+  const isHi = active && b.pid === active;
+  const isDim = active && b.pid !== active;
+  let rgb = (isHi ? MAT.highlight : MAT[b.mat]).map(v => v / 255);
+  if (isDim) rgb = rgb.map(v => v * 0.62 + 0.14);
+  const edgeRgb = isHi ? [0.02, 0.22, 0.55] : rgb.map(v => v * 0.36);
+
+  if (b.pid && !b.noPin) {
+    pins.push({ pid: b.pid, pos: xf([(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2]), isHi });
+  }
+
+  const faces = [
+    { idx: [0, 3, 2, 1], n: [0, 0, -1], uv: [[0, 0], [0, 1], [1, 1], [1, 0]], kind: (b.isLidPlate && !isHi) ? "bot" : "solid" },
+    { idx: [4, 5, 6, 7], n: [0, 0,  1], uv: [[0, 1], [1, 1], [1, 0], [0, 0]], kind: (b.isLidPlate && !isHi) ? "top" : "solid" },
+    { idx: [0, 1, 5, 4], n: [0, -1, 0], uv: [[0, 0], [1, 0], [1, 1], [0, 1]], kind: "solid" },
+    { idx: [2, 3, 7, 6], n: [0,  1, 0], uv: [[0, 0], [1, 0], [1, 1], [0, 1]], kind: "solid" },
+    { idx: [3, 0, 4, 7], n: [-1, 0, 0], uv: [[0, 1], [1, 1], [1, 0], [0, 0]], kind: (b.isSpineWall && !isHi) ? "spine" : "solid" },
+    { idx: [1, 2, 6, 5], n: [ 1, 0, 0], uv: [[0, 0], [1, 0], [1, 1], [0, 1]], kind: "solid" },
+  ];
+  faces.forEach(f => {
+    const tgt = batches[f.kind];
+    const n = xn(f.n);
+    [[0, 1, 2], [0, 2, 3]].forEach(([a, b2, d]) => {
+      [a, b2, d].forEach(k => {
+        const pt = c[f.idx[k]];
+        tgt.pos.push(pt[0], pt[1], pt[2]);
+        tgt.norm.push(n[0], n[1], n[2]);
+        tgt.col.push(rgb[0], rgb[1], rgb[2]);
+        tgt.uv.push(f.uv[k][0], f.uv[k][1]);
+      });
+    });
+  });
+
+  [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(([a, b2]) => {
+    lines.pos.push(...c[a], ...c[b2]);
+    lines.col.push(...edgeRgb, ...edgeRgb);
+  });
+}
+
+function drawBatch(batch, mode, tex = null) {
+  if (!batch.pos.length) return;
+  gl.uniform1i(loc.uMode, mode);
+  if (tex) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(loc.uTex, 0); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufPos); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(batch.pos), gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(loc.aPos); gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufCol); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(batch.col), gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(loc.aCol); gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, 0, 0);
+  if (mode !== 2) {
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufNorm); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(batch.norm), gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(loc.aNorm); gl.vertexAttribPointer(loc.aNorm, 3, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ARRAY_BUFFER, bufUV); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(batch.uv), gl.DYNAMIC_DRAW);
+    gl.enableVertexAttribArray(loc.aUV); gl.vertexAttribPointer(loc.aUV, 2, gl.FLOAT, false, 0, 0);
+    gl.drawArrays(gl.TRIANGLES, 0, batch.pos.length / 3);
+  } else {
+    gl.disableVertexAttribArray(loc.aNorm); gl.disableVertexAttribArray(loc.aUV);
+    gl.drawArrays(gl.LINES, 0, batch.pos.length / 3);
+  }
+}
+
+function updatePinOverlay(pins, mvp, cssW, cssH) {
+  if (!state.showPins) { pinLayer.innerHTML = ""; return; }
+  const active = getActivePid();
+  const projected = [];
+  pins.forEach(p => {
+    const sc = projectWorldToScreen(mvp, p.pos, cssW, cssH);
+    if (!sc || sc.x < 12 || sc.x > cssW - 12 || sc.y < 12 || sc.y > cssH - 12) return;
+    projected.push({ ...p, sx: sc.x, sy: sc.y, sz: sc.z });
+  });
+  projected.sort((a, b) => b.sz - a.sz);
+  pinLayer.innerHTML = projected.map(p => {
+    const cls = p.pid === active ? "pin-badge hi" : (active ? "pin-badge dim" : "pin-badge");
+    return `<button data-pin="${p.pid}" class="${cls}" style="left:${p.sx.toFixed(1)}px;top:${p.sy.toFixed(1)}px">${p.pid}</button>`;
+  }).join("");
+  pinLayer.querySelectorAll("[data-pin]").forEach(btn => {
+    btn.addEventListener("click", e => { e.stopPropagation(); selectPart(btn.dataset.pin); });
+    btn.addEventListener("mouseenter", () => { state.hoverPid = btn.dataset.pin; render(); updateInspector(); });
+    btn.addEventListener("mouseleave", () => { state.hoverPid = null; render(); updateInspector(); });
+  });
+}
+
+function render() {
+  const cssW = canvas.clientWidth, cssH = canvas.clientHeight;
+  if (cssW <= 0 || cssH <= 0) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.floor(cssW * dpr), h = Math.floor(cssH * dpr);
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+
+  const ef = state.explode;
+  const flipAngle = state.animFlip * Math.PI;
+  let maxZ = MODEL.dims[2];
+  MODEL.parts.forEach(p => { const pz = p.z1 + p.ex[2] * ef; if (pz > maxZ) maxZ = pz; });
+  const cz = state.flipLid ? (MODEL.lidCenterZ + 158 * ef * 0.78) : (maxZ * 0.45);
+  const eye = [
+    state.dist * Math.cos(state.el) * Math.sin(state.az),
+    -state.dist * Math.cos(state.el) * Math.cos(state.az),
+    cz + state.dist * Math.sin(state.el),
+  ];
+  const proj = mat4Perspective(32 * Math.PI / 180, w / Math.max(1, h), 10, 2600);
+  const view = mat4LookAt(eye, [0, 0, cz], [0, 0, 1]);
+  const mvp = mat4Mul(proj, view);
+
+  const batches = {
+    solid: { pos: [], norm: [], col: [], uv: [] },
+    top:   { pos: [], norm: [], col: [], uv: [] },
+    bot:   { pos: [], norm: [], col: [], uv: [] },
+    spine: { pos: [], norm: [], col: [], uv: [] },
+  };
+  const lines = { pos: [], col: [] };
+  const pins = [];
+  MODEL.parts.forEach(p => {
+    if (p.isComp && !state.showComp) return;
+    pushBox(batches, lines, pins, p, ef, flipAngle);
+  });
+
+  const isLight = document.documentElement.classList.contains("light");
+  if (state.showRetail) {
+    const rL = 275 / 2, rW = 191 / 2, rH = 65;
+    const rc = [[-rL, -rW, 0], [rL, -rW, 0], [rL, rW, 0], [-rL, rW, 0], [-rL, -rW, rH], [rL, -rW, rH], [rL, rW, rH], [-rL, rW, rH]];
+    const colR = isLight ? [0.42, 0.48, 0.58] : [0.55, 0.65, 0.80];
+    [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(([a, b]) => {
+      lines.pos.push(...rc[a], ...rc[b]); lines.col.push(...colR, ...colR);
+    });
+  }
+
+  if (useGL && gl && gl.isContextLost()) {
+    switchTo2DFallback();
+  }
+  if (useGL && gl) {
+    gl.viewport(0, 0, w, h);
+    const bg = isLight ? [0.96, 0.96, 0.95] : [0.10, 0.11, 0.14];
+    gl.clearColor(bg[0], bg[1], bg[2], 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.uniformMatrix4fv(loc.uMVP, false, mvp);
+    drawBatch(batches.solid, 0);
+    drawBatch(batches.top, 1, texTop);
+    drawBatch(batches.bot, 1, texBot);
+    drawBatch(batches.spine, 1, texSpine);
+    drawBatch(lines, 2);
+  } else if (ctx2d) {
+    const g = ctx2d;
+    g.fillStyle = isLight ? "#f5f5f2" : "#1a1c24";
+    g.fillRect(0, 0, w, h);
+    const quads = [];
+    const l1 = [-0.42, -0.52, 0.74]; const ll = Math.hypot(...l1); l1[0] /= ll; l1[1] /= ll; l1[2] /= ll;
+    [batches.solid, batches.top, batches.bot, batches.spine].forEach(b => {
+      for (let i = 0; i < b.pos.length; i += 18) {
+        const p0 = projectWorldToScreen(mvp, [b.pos[i], b.pos[i + 1], b.pos[i + 2]], w, h);
+        const p1 = projectWorldToScreen(mvp, [b.pos[i + 3], b.pos[i + 4], b.pos[i + 5]], w, h);
+        const p2 = projectWorldToScreen(mvp, [b.pos[i + 6], b.pos[i + 7], b.pos[i + 8]], w, h);
+        const p3 = projectWorldToScreen(mvp, [b.pos[i + 15], b.pos[i + 16], b.pos[i + 17]], w, h);
+        if (!p0 || !p1 || !p2 || !p3) continue;
+        // Back-face cull in screen space
+        const cross = (p1.x - p0.x) * (p2.y - p0.y) - (p1.y - p0.y) * (p2.x - p0.x);
+        if (cross > 0) continue;
+        const sh = 0.54 + 0.48 * Math.max(0, b.norm[i] * l1[0] + b.norm[i + 1] * l1[1] + b.norm[i + 2] * l1[2]);
+        quads.push({
+          z: (p0.z + p1.z + p2.z + p3.z) / 4, p0, p1, p2, p3,
+          c: [b.col[i] * sh * 255, b.col[i + 1] * sh * 255, b.col[i + 2] * sh * 255],
+          ec: [b.col[i] * 90, b.col[i + 1] * 90, b.col[i + 2] * 90],
+        });
+      }
+    });
+    quads.sort((a, b) => b.z - a.z);
+    g.lineWidth = Math.max(1, dpr * 0.9);
+    quads.forEach(q => {
+      g.beginPath(); g.moveTo(q.p0.x, q.p0.y); g.lineTo(q.p1.x, q.p1.y); g.lineTo(q.p2.x, q.p2.y); g.lineTo(q.p3.x, q.p3.y); g.closePath();
+      g.fillStyle = `rgb(${Math.min(255, q.c[0] | 0)},${Math.min(255, q.c[1] | 0)},${Math.min(255, q.c[2] | 0)})`;
+      g.fill();
+      g.strokeStyle = `rgba(${q.ec[0] | 0},${q.ec[1] | 0},${q.ec[2] | 0},0.65)`;
+      g.stroke();
+    });
+  }
+  updatePinOverlay(pins, mvp, cssW, cssH);
+}
+
+let animReq = null;
+function tick() {
+  const target = state.flipLid ? 1.0 : 0.0, diff = target - state.animFlip;
+  if (Math.abs(diff) > 0.005) { state.animFlip += diff * 0.16; render(); animReq = requestAnimationFrame(tick); }
+  else { state.animFlip = target; render(); animReq = null; }
+}
+function triggerAnim() { if (!animReq) animReq = requestAnimationFrame(tick); }
+
+function selectPart(pid) {
+  state.selectedPid = (state.selectedPid === pid) ? null : pid;
+  updateInspector(); updateDirectoryHighlight(); render();
+}
+
+function updateInspector() {
+  const pid = getActivePid();
+  const infoEl = document.getElementById("selectedInfo");
+  const clearBtn = document.getElementById("btnClearSel");
+  if (!pid || !PART_INFO[pid]) {
+    infoEl.innerHTML = `<span class="badge">TIP</span><span class="muted">Click any floating <strong style="color:var(--fg)">P1/P2</strong> pin on the 3D model or any row in the Parts Directory below to isolate &amp; inspect where it fits.</span>`;
+    clearBtn.classList.add("hidden");
+    return;
+  }
+  const m = PART_INFO[pid];
+  infoEl.innerHTML = `<span class="badge badge-blue">${pid}</span><strong>${m.name}</strong><span class="mono muted">(${m.dims}, Plank ${m.plank})</span><span class="muted">&mdash; ${m.desc}</span>`;
+  clearBtn.classList.toggle("hidden", !state.selectedPid);
+}
+
+function updateDirectoryHighlight() {
+  document.querySelectorAll("[data-dir-pid]").forEach(btn => {
+    btn.classList.toggle("selected", btn.dataset.dirPid === state.selectedPid);
+  });
+}
+
+function buildDirectory() {
+  const p1El = document.getElementById("plank1List");
+  const p2El = document.getElementById("plank2List");
+  Object.entries(PART_INFO).forEach(([pid, m]) => {
+    const html = `<button data-dir-pid="${pid}" class="part-btn"><span class="part-pid">${pid}</span><span class="part-meta"><span class="part-name">${m.name}</span><span class="part-desc">${m.desc}</span></span></button>`;
+    (m.plank === 1 ? p1El : p2El).insertAdjacentHTML("beforeend", html);
+  });
+  document.querySelectorAll("[data-dir-pid]").forEach(btn => {
+    btn.addEventListener("click", () => selectPart(btn.dataset.dirPid));
+    btn.addEventListener("mouseenter", () => { state.hoverPid = btn.dataset.dirPid; render(); updateInspector(); });
+    btn.addEventListener("mouseleave", () => { state.hoverPid = null; render(); updateInspector(); });
+  });
+}
+
+function updateButtons() {
+  const setT = (id, on) => document.getElementById(id).classList.toggle("active", on);
+  setT("btnPartPins", state.showPins);
+  setT("btnFlipLid", state.flipLid);
+  setT("btnComponents", state.showComp);
+  setT("btnRetail", state.showRetail);
+  document.getElementById("explodeSlider").value = Math.round(state.explode * 100);
+  document.getElementById("explodeVal").textContent = Math.round(state.explode * 100) + "%";
+}
+
+document.getElementById("legendGrid").innerHTML = LEGEND.map(([m, txt]) => {
+  const [r, g, b] = MAT[m];
+  return `<div class="legend-item"><span class="swatch" style="background:rgb(${r},${g},${b})"></span><span class="legend-txt">${txt}</span></div>`;
+}).join("");
+
+document.getElementById("btnTheme").addEventListener("click", () => {
+  document.documentElement.classList.toggle("light");
+  render();
+});
+document.getElementById("explodeSlider").addEventListener("input", e => {
+  state.explode = Number(e.target.value) / 100;
+  document.getElementById("explodeVal").textContent = e.target.value + "%";
+  render();
+});
+document.querySelectorAll("[data-preset-ex]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    state.explode = Number(btn.dataset.presetEx) / 100;
+    if (state.explode === 0) { state.flipLid = false; triggerAnim(); }
+    updateButtons(); render();
+  });
+});
+document.getElementById("btnWoodMode").addEventListener("click", () => {
+  state.showComp = false; state.showPins = true; state.explode = 0.62; state.flipLid = false;
+  updateButtons(); triggerAnim(); render();
+});
+document.getElementById("btnPartPins").addEventListener("click", () => { state.showPins = !state.showPins; updateButtons(); render(); });
+document.getElementById("btnFlipLid").addEventListener("click", () => {
+  state.flipLid = !state.flipLid;
+  if (state.flipLid && state.explode < 0.68) state.explode = 0.78;
+  updateButtons(); triggerAnim();
+});
+document.getElementById("btnComponents").addEventListener("click", () => { state.showComp = !state.showComp; updateButtons(); render(); });
+document.getElementById("btnRetail").addEventListener("click", () => { state.showRetail = !state.showRetail; updateButtons(); render(); });
+document.getElementById("btnClearSel").addEventListener("click", () => { state.selectedPid = null; updateInspector(); updateDirectoryHighlight(); render(); });
+document.getElementById("zoomIn").addEventListener("click", () => { state.dist = Math.max(190, state.dist * 0.85); render(); });
+document.getElementById("zoomOut").addEventListener("click", () => { state.dist = Math.min(820, state.dist * 1.18); render(); });
+
+document.querySelectorAll("[data-cam]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const c = btn.dataset.cam;
+    if (c === "iso")   { state.az = -0.66; state.el = 0.48; state.dist = 500; state.flipLid = false; }
+    if (c === "top")   { state.az =  0.00; state.el = 1.48; state.dist = 420; state.flipLid = false; }
+    if (c === "spine") { state.az = -1.57; state.el = 0.16; state.dist = 360; state.flipLid = false; }
+    if (c === "back")  { state.az =  2.48; state.el = 0.52; state.dist = 420; state.showComp = false; state.flipLid = false; }
+    if (c === "lid")   { state.az =  0.00; state.el = 1.38; state.dist = 275; state.explode = Math.max(state.explode, 0.82); state.flipLid = true; }
+    updateButtons(); triggerAnim(); render();
+  });
+});
+
+let dragging = false, lastX = 0, lastY = 0;
+function bindCanvasEvents(el) {
+  el.addEventListener("pointerdown", e => { dragging = true; lastX = e.clientX; lastY = e.clientY; el.setPointerCapture(e.pointerId); });
+  el.addEventListener("pointermove", e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    state.az += dx * 0.0085;
+    state.el = Math.max(-1.45, Math.min(1.52, state.el + dy * 0.0085));
+    render();
+  });
+  el.addEventListener("pointerup", () => { dragging = false; });
+  el.addEventListener("wheel", e => {
+    e.preventDefault();
+    state.dist = Math.max(180, Math.min(840, state.dist * (e.deltaY > 0 ? 1.09 : 0.92)));
+    render();
+  }, { passive: false });
+}
+bindCanvasEvents(canvas);
+
+if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+  document.documentElement.classList.add("light");
+}
+window.addEventListener("resize", render);
+if (typeof ResizeObserver !== "undefined") new ResizeObserver(() => render()).observe(canvas.parentElement);
+
+buildDirectory();
+initGL();
+updateButtons();
+updateInspector();
+render();
+requestAnimationFrame(render);
+</script>
+</body>
+</html>
