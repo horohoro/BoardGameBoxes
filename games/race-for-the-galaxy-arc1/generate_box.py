@@ -344,7 +344,7 @@ def build_goal_divider(ox, oy):
 
 
 def build_track_riser(ox, oy):
-    H, W = 33.0, 13.5
+    H, W = 22.0, 13.5
     bx = ox + T_TAB
     pts = [
         (bx, oy), (bx + H, oy),
@@ -601,9 +601,9 @@ def generate_plank_2(out_clean, out_annot, out_back):
     els.append(svg_path_cut(build_3vp_riser(122.0, 53.0)))
     annot_lines(ann, 122.0 + 13.75, 53.0 + 15.0, [("P2-06", True), ("3-VP", False), ("RISER", False)], size_mm=2.4, line_gap=3.4)
     els.append(svg_path_cut(build_track_riser(9.5, 71.0)))
-    annot_lines(ann, 9.5 + T_TAB + 16.5, 71.0 + 6.75, [("P2-07 TRACK RISER 1", True)], size_mm=2.2)
+    annot_lines(ann, 9.5 + T_TAB + 11.0, 71.0 + 6.75, [("P2-07", True), ("TRACK RISER 1", False)], size_mm=2.0, line_gap=3.0)
     els.append(svg_path_cut(build_track_riser(9.5, 89.0)))
-    annot_lines(ann, 9.5 + T_TAB + 16.5, 89.0 + 6.75, [("P2-08 TRACK RISER 2", True)], size_mm=2.2)
+    annot_lines(ann, 9.5 + T_TAB + 11.0, 89.0 + 6.75, [("P2-08", True), ("TRACK RISER 2", False)], size_mm=2.0, line_gap=3.0)
 
     # 2. P2-09: LEFT SHORT WALL / BOOKSHELF SPINE
     lx, ly = 168.0, 0.0

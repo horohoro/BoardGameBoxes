@@ -68,7 +68,7 @@ Use these **4 spotless 2-color production SVGs** (Red `#FF0000` Cut + Black `#00
 | Large Goals + BoW Prestige Leader | 6 (TGS + RvI) + 2 BoW + 1 Leader (`76 × 51 mm`) | `~18.5 mm` stack (+ Ø37 Takeover Disk) | Lower Bay Left (`78 × 27.5 mm`) |
 | Small Goals | 9 (TGS + RvI) + 3 BoW (`45 × 51 mm`) | `~24.5 mm` stack | Lower Bay Center (`47 × 27.5 mm`) |
 | 3-VP Goal Hex Chips (TGS) | 9 × `22 mm` flat-to-flat (`Ø25.4 mm`) | `18.0 mm` stack | Lower Bay Right (`P2-05` raised floor) |
-| Military Tracks (RvI) | 6 × `160 × 18 mm` | `12.0 mm` stack | Lower Back (`P2-18` raised cradle) |
+| Military Tracks (RvI) | 6 × `160 × 28 mm` | `12.0 mm` stack | Lower Back (`P2-18` raised cradle on 22 mm risers) |
 | Base VP Hex Chips | 28 × 1-VP, 9+1 × 5-VP, 6 × 10-VP | Chaotic dump (`66 × 37 × 36 mm`) | Upper Tray Well 1 |
 | RvI Cubes + Military Counters | 24 × `8 mm³` cubes + 3 × `12×12×2 mm` | Chaotic dump (`38 × 37 × 36 mm`) | Upper Tray Well 2 |
 | BoW Prestige + Military Counters | 30 Prestige + 11 × `12×12×2 mm` (reserved) | Chaotic dump (`47 × 37 × 36 mm`) | Upper Tray Well 3 |

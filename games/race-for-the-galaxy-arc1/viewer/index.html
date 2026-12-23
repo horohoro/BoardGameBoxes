@@ -277,8 +277,8 @@ const PART_INFO = {
   "P2-04": { plank: 2, name: "Tray Divider #1", dims: "37×36 mm", desc: "Separates Base VP Chips well from 24 Cubes + 3 Mil well inside Upper Tray." },
   "P2-05": { plank: 2, name: "3-VP Raised Platform", dims: "33×27.5 mm", desc: "False floor glued flat atop P2-06 riser so 9x 3-VP chips sit flush at top rim." },
   "P2-06": { plank: 2, name: "3-VP Riser", dims: "27.5×30 mm", desc: "Vertical riser seated in Base Floor; lifts P2-05 platform 30mm above hollow space." },
-  "P2-07": { plank: 2, name: "Track Riser #1", dims: "13.5×33 mm", desc: "Left vertical riser lifting P2-18 Track Cradle 33mm above hollow space." },
-  "P2-08": { plank: 2, name: "Track Riser #2", dims: "13.5×33 mm", desc: "Right vertical riser lifting P2-18 Track Cradle 33mm above hollow space." },
+  "P2-07": { plank: 2, name: "Track Riser #1", dims: "13.5×22 mm", desc: "Left vertical riser lifting P2-18 Track Cradle 22mm above hollow space (fits 28mm tall tracks)." },
+  "P2-08": { plank: 2, name: "Track Riser #2", dims: "13.5×22 mm", desc: "Right vertical riser lifting P2-18 Track Cradle 22mm above hollow space (fits 28mm tall tracks)." },
   "P2-09": { plank: 2, name: "Left Wall (Spine)", dims: "122×99 mm", desc: "Bookshelf Spine short wall — engraved RACE FOR THE GALAXY title faces OUT!" },
   "P2-10": { plank: 2, name: "Right Short Wall", dims: "122×99 mm", desc: "Right outer short wall with top & bottom Main Spine mortises." },
   "P2-11": { plank: 2, name: "Main Spine Wall", dims: "170×96 mm", desc: "Full-length structural wall separating Portrait Cards (69mm) from Component Bay (44mm)." },
@@ -347,14 +347,14 @@ function buildDesign2Final() {
   parts.push(box(3, 102.5, 3, L - 3, 105.5, 57, "wood_inner", "P2-15", [0, 0, 0]));
   parts.push(box(81, 75, 3, 84, 102.5, 57, "wood_inner", "P2-02", [0, 0, 0]));
   parts.push(box(131, 75, 3, 134, 102.5, 57, "wood_inner", "P2-03", [0, 0, 0]));
-  parts.push(box(28, 105.5, 3, 31, 119, 36, "wood_riser", "P2-07", [0, 0, 0]));
-  parts.push(box(139, 105.5, 3, 142, 119, 36, "wood_riser", "P2-08", [0, 0, 0]));
-  parts.push(box(3, 105.5, 36, L - 3, 119, 39, "wood_riser", "P2-18", [0, 0, 16]));
+  parts.push(box(28, 105.5, 3, 31, 119, 25, "wood_riser", "P2-07", [0, 0, 0]));
+  parts.push(box(139, 105.5, 3, 142, 119, 25, "wood_riser", "P2-08", [0, 0, 0]));
+  parts.push(box(3, 105.5, 25, L - 3, 119, 28, "wood_riser", "P2-18", [0, 0, 16]));
   parts.push(box(149, 75, 3, 152, 102.5, 33, "wood_riser", "P2-06", [0, 0, 0]));
   parts.push(box(134, 75, 33, 167, 102.5, 36, "wood_riser", "P2-05", [0, 0, 16]));
 
   const exL = [0, 0, 50];
-  parts.push(box(5, 106.2, 39, 165, 118.2, 57, "tracks", null, [0, 0, 62], { isComp: true }));
+  parts.push(box(5, 106.2, 28, 165, 118.2, 56, "tracks", null, [0, 0, 62], { isComp: true }));
   parts.push(box(4, 76.5, 3, 80, 95, 54, "goal_large", null, exL, { isComp: true }));
   parts.push(box(22, 96.5, 3, 59, 98.8, 40, "disk", null, [0, 0, 56], { isComp: true }));
   parts.push(box(85, 76.5, 3, 130, 101, 54, "goal_small", null, exL, { isComp: true }));
