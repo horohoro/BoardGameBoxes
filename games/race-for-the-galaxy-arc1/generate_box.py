@@ -565,11 +565,11 @@ def generate_plank_1(out_clean, out_annot, out_back):
     write_svg(out_annot, W_S, H_S, els + ann)
 
     # Plank 1 Backside Flip-In-Place Engrave SVG (anchored at exact (0.00, 0.00))
-    r_dot = 0.075
+    r_dot = 0.070  # + 0.005 half-stroke = 0.075mm outer radius -> exact (0.000, 0.000) origin
     bw_p1, bh_p1 = 424.2, 194.0
     back_els = [
-        f'  <circle cx="{r_dot:.3f}" cy="{r_dot:.3f}" r="{r_dot:.3f}" {ENGRAVE_ATTRS} />',
-        f'  <circle cx="{bw_p1 - r_dot:.3f}" cy="{bh_p1 - r_dot:.3f}" r="{r_dot:.3f}" {ENGRAVE_ATTRS} />',
+        f'  <circle cx="0.075" cy="0.075" r="{r_dot:.3f}" {ENGRAVE_ATTRS} />',
+        f'  <circle cx="{bw_p1 - 0.075:.3f}" cy="{bh_p1 - 0.075:.3f}" r="{r_dot:.3f}" {ENGRAVE_ATTRS} />',
         svg_path_engrave(build_lid_underside_rules_path()),
     ]
     for _, dx0, dy0, _, b_lbl, _ in P1_DIV_SPECS:
@@ -678,11 +678,11 @@ def generate_plank_2(out_clean, out_annot, out_back):
     write_svg(out_annot, W_S, H_S, els + ann)
 
     # Plank 2 Backside Flip-In-Place Engrave SVG (anchored at exact (0.00, 0.00))
-    r_dot = 0.075
+    r_dot = 0.070  # + 0.005 half-stroke = 0.075mm outer radius -> exact (0.000, 0.000) origin
     bw_p2, bh_p2 = 406.0, 215.0
     back_els = [
-        f'  <circle cx="{r_dot:.3f}" cy="{r_dot:.3f}" r="{r_dot:.3f}" {ENGRAVE_ATTRS} />',
-        f'  <circle cx="{bw_p2 - r_dot:.3f}" cy="{bh_p2 - r_dot:.3f}" r="{r_dot:.3f}" {ENGRAVE_ATTRS} />',
+        f'  <circle cx="0.075" cy="0.075" r="{r_dot:.3f}" {ENGRAVE_ATTRS} />',
+        f'  <circle cx="{bw_p2 - 0.075:.3f}" cy="{bh_p2 - 0.075:.3f}" r="{r_dot:.3f}" {ENGRAVE_ATTRS} />',
     ]
     for _, dx0, dy0, _, b_lbl, _ in P2_DIV_SPECS:
         engrave_divider_both_shoulders(back_els, dx0, dy0, b_lbl)

@@ -26,8 +26,8 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 CUT_ATTRS     = 'fill="none" stroke="#FF0000" stroke-width="0.1"'
-ENGRAVE_ATTRS = 'fill="#000000" fill-rule="evenodd" stroke="none"'
-ANNOT_ATTRS   = 'fill="#0066FF" fill-rule="evenodd" stroke="none"'
+ENGRAVE_ATTRS = 'fill="#000000" fill-rule="evenodd" stroke="#000000" stroke-width="0.01"'
+ANNOT_ATTRS   = 'fill="#0066FF" fill-rule="evenodd" stroke="#0066FF" stroke-width="0.01"'
 
 SVG_NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", SVG_NS)
@@ -97,12 +97,40 @@ def svg_path_annot(d):
 
 
 def write_svg(path, width_mm, height_mm, elements):
+    """Write a VisiCut-safe SVG with inline attributes and clean engrave-first <g> groups."""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    eng, cut, ann, other = [], [], [], []
+    for el in elements:
+        low = el.lower()
+        if 'stroke="#0066ff"' in low or 'fill="#0066ff"' in low:
+            ann.append("  " + el)
+        elif 'stroke="#000000"' in low or 'fill="#000000"' in low:
+            eng.append("  " + el)
+        elif 'stroke="#ff0000"' in low:
+            cut.append("  " + el)
+        else:
+            other.append(el)
+
+    body = []
+    if eng:
+        body.append('  <g id="engrave">')
+        body.extend(eng)
+        body.append('  </g>')
+    if cut:
+        body.append('  <g id="cut">')
+        body.extend(cut)
+        body.append('  </g>')
+    if ann:
+        body.append('  <g id="annotations">')
+        body.extend(ann)
+        body.append('  </g>')
+    body.extend(other)
+
     svg = (
         f'<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<svg xmlns="{SVG_NS}" width="{width_mm:.1f}mm" height="{height_mm:.1f}mm" '
         f'viewBox="0 0 {width_mm:.1f} {height_mm:.1f}">\n'
-        + "\n".join(elements)
+        + "\n".join(body)
         + "\n</svg>\n"
     )
     with open(path, "w", encoding="utf-8") as f:
@@ -378,6 +406,11 @@ def validate_svg(svg_path, max_w=450.0, max_h=300.0):
         warnings.append(f"Found {transforms} transform attribute(s); prefer baked coordinates.")
     if shapes == 0:
         errors.append("No drawable shapes found.")
+    if "none" in strokes:
+        errors.append(
+            "Found shape(s) with stroke='none'; give filled shapes a matching hairline stroke "
+            "(e.g. stroke='#000000' stroke-width='0.01') so VisiCut 'Map by Stroke color' has zero 'none' rows."
+        )
 
     w_str = f"{w_p[0]:.1f}mm" if w_p else "?"
     h_str = f"{h_p[0]:.1f}mm" if h_p else "?"
@@ -412,7 +445,10 @@ def split_for_legacy_visicut(svg_path, out_dir):
     prune(eng, lambda e: e.attrib.get("fill", "none").lower() == "#000000")
     g_e = ET.SubElement(eng, f"{{{SVG_NS}}}g", {"id": "reg_dots_engrave"})
     for px, py in (p1, p2):
-        ET.SubElement(g_e, f"{{{SVG_NS}}}circle", {"cx": f"{px:.3f}", "cy": f"{py:.3f}", "r": f"{dot_r:.3f}", "fill": "#000000", "stroke": "none"})
+        ET.SubElement(g_e, f"{{{SVG_NS}}}circle", {
+            "cx": f"{px:.3f}", "cy": f"{py:.3f}", "r": "0.070",
+            "fill": "#000000", "stroke": "#000000", "stroke-width": "0.01",
+        })
     eng_path = os.path.join(out_dir, f"{stem}_engrave.svg")
     ET.ElementTree(eng).write(eng_path, encoding="utf-8", xml_declaration=True)
 

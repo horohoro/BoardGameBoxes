@@ -21,7 +21,7 @@ ANNOTATED REFERENCE SVGs (matching P1-01..P2-18 IDs in viewer/index.html):
   - annotated/rftg_plank1_annotated.svg
   - annotated/rftg_plank2_annotated.svg
   (All blue #0066FF annotations sit strictly inside each part. Use as a visual
-   map, or set Blue -> Ignore under "Map by Fill color" in VisiCut.)
+   map, or set Blue -> Ignore under "Map by Stroke color" in VisiCut.)
 
 
 ------------------------------------------------------------------------
@@ -41,12 +41,14 @@ ANNOTATED REFERENCE SVGs (matching P1-01..P2-18 IDs in viewer/index.html):
 ------------------------------------------------------------------------
 2. VISICUT MAPPING & EPILOG MINI 24 SETTINGS
 ------------------------------------------------------------------------
-IMPORTANT (VisiCut Color-Mapping Bug):
+IMPORTANT (VisiCut Color-Mapping):
   Do NOT use generic "Map by Color" (VisiCut misclassifies fill="none" red
-  cut lines as black!). Instead map by "Fill color":
-    - Black (#000000) -> Engrave (Raster filled)
-    - none            -> Cut     (Vector, red #FF0000 lines)
+  cut lines as black!). Instead use "Map by Stroke color" (all shapes have
+  matching inline stroke colors -> ZERO "none" rows!):
+    - Black (#000000) -> Engrave (Raster filled — put first!)
+    - Red   (#FF0000) -> Cut     (Vector)
     - Blue  (#0066FF) -> Ignore  (only if loading annotated SVGs!)
+  (Alternative: "Map by Group" -> engrave / cut / annotations.)
 
 Recommended Settings (prefer your laser cutter's calibrated 3mm plywood preset first):
   [ENGRAVE — Black (#000000) Raster Filled, 400-500 DPI]
@@ -72,9 +74,9 @@ HOLE with 0.05 mm precision!
 STEP 1A — PLANK 1 (Front Cut + Engrave)
   1) Place Plank 1 on the bed (~10 mm border). Load rftg_plank1.svg.
   2) WRITE DOWN the exact VisiCut top-left (X1, Y1) position!
-  3) Map by Fill color (Black -> Engrave, none -> Cut) and Execute.
+  3) Map by Stroke color (Black -> Engrave, Red -> Cut) and Execute.
   4) POKE CHECK BEFORE MOVING PLANK 1: Gently poke pieces with tweezers.
-     If any glue spot didn't drop through, set Black -> Ignore, none -> Cut,
+     If any glue spot didn't drop through, set Black -> Ignore, Red -> Cut,
      and run a quick 2nd cut-only pass without moving the plank.
 
 STEP 1B — PLANK 1 BACKSIDE FLIP PASS (Lid Rules + Divs 1-2 Back Labels!)
@@ -94,7 +96,7 @@ STEP 1B — PLANK 1 BACKSIDE FLIP PASS (Lid Rules + Divs 1-2 Back Labels!)
 STEP 2A — PLANK 2 (Front Cut + Engrave)
   1) Place Plank 2 on the bed (~10 mm border). Load rftg_plank2.svg.
   2) WRITE DOWN the exact VisiCut top-left (X2, Y2) position!
-  3) Map by Fill color (Black -> Engrave, none -> Cut) and Execute.
+  3) Map by Stroke color (Black -> Engrave, Red -> Cut) and Execute.
   4) Perform the same poke check BEFORE moving Plank 2!
 
 STEP 2B — PLANK 2 BACKSIDE FLIP PASS (Divs 3-5 Back Labels!)

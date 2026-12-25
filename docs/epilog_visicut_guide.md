@@ -21,13 +21,17 @@ Prefer your laser cutter's calibrated 3 mm plywood preset first; test on a scrap
 | **Raster Engrave (`#000000`)** | Speed 60–75%, Power 45–60% | Speed 70–85%, Power 40–55% | Speed 80–95%, Power 35–50% | **400–500 DPI**; keep power moderate on thin face veneer |
 
 ## 3. VisiCut SVG Conventions & Known Gotchas
-- **Inline attributes only** (no `<style>`, no `<text>`, no `<g transform>`):
+- **Inline attributes only — unified on `Stroke color`** (no `<style>`, no `<text>`, no `<g transform>`):
   - Vector Cut: `fill="none" stroke="#FF0000" stroke-width="0.1"`
-  - Raster Engrave: `fill="#000000" fill-rule="evenodd" stroke="none"`
-  - Optional Reference Annotations: `fill="#0066FF" fill-rule="evenodd" stroke="none"` (map to **`Ignore`**)
-- **VisiCut Color-Mapping Bug:** Never use generic **"Map by Color"** (VisiCut misclassifies `fill="none"` red lines as black). Always map by **`Fill color`** (`Black → Engrave`, `none → Cut`, `Blue → Ignore`) or **`Stroke color`** (`Red → Cut`, `none → Engrave`).
+  - Raster Engrave: `fill="#000000" fill-rule="evenodd" stroke="#000000" stroke-width="0.01"`
+  - Optional Reference Annotations: `fill="#0066FF" fill-rule="evenodd" stroke="#0066FF" stroke-width="0.01"` (map to **`Ignore`**)
+- **VisiCut Color-Mapping Rule:** Never use generic **"Map by Color"** (VisiCut misclassifies `fill="none"` red lines as black). Because every operation carries a real inline **`Stroke color`**, always select **`Map by Stroke color`**:
+  - `Black (#000000)` → **Engrave** (Raster filled)
+  - `Red (#FF0000)` → **Cut** (Vector)
+  - `Blue (#0066FF)` → **Ignore** (annotated SVGs only)
+  - *(Zero `"none"` rows! Shapes are also grouped into `<g id="engrave">` then `<g id="cut">`, so **`Map by Group`** works as a 1-click alternative.)*
 - **Zero Double-Cutting:** Perimeter mortises on base/tray floors are merged into a single continuous notched `<path>` so the laser never cuts the same edge twice.
-- **Post-Cut Poke Check:** Cheap plywood glue spots occasionally leave hair-thin bridges. **Never move or lift the sheet before poking cut pieces with tweezers.** If stuck, set `Black → Ignore`, `none → Cut`, and run a quick 2nd vector-only pass in place.
+- **Post-Cut Poke Check:** Cheap plywood glue spots occasionally leave hair-thin bridges. **Never move or lift the sheet before poking cut pieces with tweezers.** If stuck, set `Black → Ignore`, `Red → Cut`, and run a quick 2nd vector-only pass in place.
 
 ## 4. Flip-In-Place Double-Sided Engraving Jig
 To engrave both sides of a lid or card divider with `~0.05 mm` precision without extra fixtures:

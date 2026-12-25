@@ -43,10 +43,11 @@ BoardGameBoxes/
 If you just need the ready-to-cut SVGs, download them directly from the game's `cut_files/` folder (e.g., [`games/race-for-the-galaxy-arc1/cut_files/`](games/race-for-the-galaxy-arc1/cut_files/)) along with its `laser_cutting_notes.txt`.
 
 Key VisiCut reminder (see [`docs/epilog_visicut_guide.md`](docs/epilog_visicut_guide.md) for full details):
-- Always map by **`Fill color`** (not generic "Map by Color"):
-  - `Black (#000000)` → **Engrave** (Raster filled)
-  - `none` → **Cut** (Vector, `#FF0000` red lines)
+- Always map by **`Stroke color`** (not generic "Map by Color"):
+  - `Black (#000000)` → **Engrave** (Raster filled; engraves first)
+  - `Red (#FF0000)` → **Cut** (Vector)
   - `Blue (#0066FF)` → **Ignore** (annotated reference SVGs only)
+  - *(All SVGs also group shapes under `<g id="engrave">` and `<g id="cut">`, so **`Map by Group`** works too.)*
 
 ---
 
