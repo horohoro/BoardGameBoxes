@@ -144,7 +144,11 @@ def build_design_2_final():
     )
 
     # Lower Setup Zone + Explicit Risers (P2-06, P2-07, P2-08)
-    parts.append(Box3D(3.0, 102.5, 3.0, 167.0, 105.5, 57.0, "wood_inner", "shell", (0, 0, 0)))
+    # P2-15 Lower Track/Goal Spine with 20mm finger dips over Large & Small Goals (solid over 3-VP!)
+    parts.append(Box3D(3.0, 102.5, 3.0, 167.0, 105.5, 37.0, "wood_inner", "shell", (0, 0, 0)))
+    parts.append(Box3D(3.0, 102.5, 37.0, 22.0, 105.5, 57.0, "wood_inner", "shell", (0, 0, 0)))
+    parts.append(Box3D(62.0, 102.5, 37.0, 94.5, 105.5, 57.0, "wood_inner", "shell", (0, 0, 0)))
+    parts.append(Box3D(120.5, 102.5, 37.0, 167.0, 105.5, 57.0, "wood_inner", "shell", (0, 0, 0)))
     parts.append(Box3D(81.0, 75.0, 3.0, 84.0, 102.5, 57.0, "wood_inner", "shell", (0, 0, 0)))
     parts.append(Box3D(131.0, 75.0, 3.0, 134.0, 102.5, 57.0, "wood_inner", "shell", (0, 0, 0)))
     parts.append(Box3D(28.0, 105.5, 3.0, 31.0, 119.0, 25.0, "wood_riser", "shell", (0, 0, 0)))

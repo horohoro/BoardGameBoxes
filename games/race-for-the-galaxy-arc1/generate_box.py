@@ -318,8 +318,18 @@ def build_card_divider_with_flip_relief(ox, oy):
 
 
 def build_lower_spine(ox, oy):
+    """Lower Track/Goal Spine (164 x 54 mm) with 20mm finger dips over Large & Small Goals
+    (for grabbing both Goals and 28mm Military Tracks), kept FULL height over the 3-VP chip bay!"""
     W, H = L_IN, H_LOW_SPINE
-    pts = [(ox, oy), (ox + W, oy), (ox + W, oy + H)]
+    dip_d = 20.0  # Z = 37..57 (leaves 9mm retaining wall above Z=28 track bed!)
+    # Dips centered over Large Goals (X_local 0..78 -> 19..59) and Small Goals (81..128 -> 91.5..117.5)
+    # Right bay (3-VP chips, X_local 131..164) stays flat full-height so loose chips never spill!
+    pts = [
+        (ox, oy),
+        (ox + 19.0, oy), (ox + 19.0, oy + dip_d), (ox + 59.0, oy + dip_d), (ox + 59.0, oy),
+        (ox + 91.5, oy), (ox + 91.5, oy + dip_d), (ox + 117.5, oy + dip_d), (ox + 117.5, oy),
+        (ox + W, oy), (ox + W, oy + H),
+    ]
     for tx0, tx1 in reversed(LOW_SPINE_BASE_TABS):
         lx0, lx1 = tx0 - 3.0, tx1 - 3.0
         pts.extend([(ox + lx1, oy + H), (ox + lx1, oy + H + T_TAB),
@@ -344,12 +354,11 @@ def build_goal_divider(ox, oy):
 
 
 def build_track_riser(ox, oy):
+    """Track Cradle Riser: 22.0 mm tall above inner floor (+ 2.9 mm base-floor finger on left; flat top on right)."""
     H, W = 22.0, 13.5
     bx = ox + T_TAB
     pts = [
-        (bx, oy), (bx + H, oy),
-        (bx + H, oy + 3.0), (bx + H + T_TAB, oy + 3.0), (bx + H + T_TAB, oy + 10.5), (bx + H, oy + 10.5),
-        (bx + H, oy + W), (bx, oy + W),
+        (bx, oy), (bx + H, oy), (bx + H, oy + W), (bx, oy + W),
         (bx, oy + 10.5), (bx - T_TAB, oy + 10.5), (bx - T_TAB, oy + 3.0), (bx, oy + 3.0),
     ]
     return pts_to_path(pts)
@@ -640,12 +649,12 @@ def generate_plank_2(out_clean, out_annot, out_back):
             (f"Front: {f_lbl} | Back: {b_lbl}", False),
         ], size_mm=2.6, line_gap=3.8)
 
-    # 6. P2-15: LOWER TRACK/GOAL SPINE
+    # 6. P2-15: LOWER TRACK/GOAL SPINE (with 20mm finger dips over Large & Small Goals, solid over 3-VP!)
     lsx, lsy = 0.0, 223.0
     els.append(svg_path_cut(build_lower_spine(lsx, lsy)))
     for gx in GOAL_DIV_X:
         els.append(svg_rect_cut(lsx + gx - 3.0, lsy + (57.0 - GOAL_DIV_TAB_Z[1]), T_SLOT, GOAL_DIV_TAB_Z[1] - GOAL_DIV_TAB_Z[0]))
-    annot_lines(ann, lsx + 82.0, lsy + 18.0, [("P2-15: LOWER TRACK/GOAL SPINE (54 mm tall)", True), ("Separates Goals | 6 Military Tracks; Tray rests on top", False)], size_mm=2.9, line_gap=4.2)
+    annot_lines(ann, lsx + 82.0, lsy + 29.0, [("P2-15: LOWER TRACK/GOAL SPINE (54 mm tall)", True), ("Dips over Large & Small Goals / Tracks (solid over 3-VP)", False)], size_mm=2.7, line_gap=4.0)
 
     # 7. P2-16: UPPER TRAY LONG WALL #2
     t2x, t2y = 169.0, 223.0
@@ -658,11 +667,9 @@ def generate_plank_2(out_clean, out_annot, out_back):
     els.append(svg_path_cut(build_tray_divider(338.0, 223.0)))
     annot_lines(ann, 338.0 + T_TAB + 18.5, 223.0 + 18.0, [("P2-17", True), ("TRAY DIV #2", False)], size_mm=2.5, line_gap=3.6)
 
-    # 9. P2-18: RAISED TRACK CRADLE
+    # 9. P2-18: RAISED TRACK CRADLE (clean solid plate resting/glued flat atop P2-07 & P2-08 pillars!)
     tcx, tcy = 169.0, 266.0
     els.append(svg_rect_cut(tcx, tcy, L_IN, 13.5))
-    for rx in TRACK_RISER_X:
-        els.append(svg_rect_cut(tcx + rx - 3.0, tcy + 3.0, T_SLOT, 7.5))
     dt, _ = text_to_svg_path("6 MILITARY TRACKS (RvI)", FONT_BOLD, 3.6, tcx + L_IN / 2.0, tcy + 6.75, 0.25)
     els.append(svg_path_engrave(dt))
     annot_lines(ann, tcx + 13.0, tcy + 6.75, [("P2-18", True)], size_mm=2.3)

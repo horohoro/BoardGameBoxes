@@ -277,18 +277,18 @@ const PART_INFO = {
   "P2-04": { plank: 2, name: "Tray Divider #1", dims: "37×36 mm", desc: "Separates Base VP Chips well from 24 Cubes + 3 Mil well inside Upper Tray." },
   "P2-05": { plank: 2, name: "3-VP Raised Platform", dims: "33×27.5 mm", desc: "False floor glued flat atop P2-06 riser so 9x 3-VP chips sit flush at top rim." },
   "P2-06": { plank: 2, name: "3-VP Riser", dims: "27.5×30 mm", desc: "Vertical riser seated in Base Floor; lifts P2-05 platform 30mm above hollow space." },
-  "P2-07": { plank: 2, name: "Track Riser #1", dims: "13.5×22 mm", desc: "Left vertical riser lifting P2-18 Track Cradle 22mm above hollow space (fits 28mm tall tracks)." },
-  "P2-08": { plank: 2, name: "Track Riser #2", dims: "13.5×22 mm", desc: "Right vertical riser lifting P2-18 Track Cradle 22mm above hollow space (fits 28mm tall tracks)." },
+  "P2-07": { plank: 2, name: "Track Riser #1", dims: "13.5×22 mm", desc: "Flat-topped vertical pillar (22mm above inner floor) supporting P2-18 Track Cradle." },
+  "P2-08": { plank: 2, name: "Track Riser #2", dims: "13.5×22 mm", desc: "Flat-topped vertical pillar (22mm above inner floor) supporting P2-18 Track Cradle." },
   "P2-09": { plank: 2, name: "Left Wall (Spine)", dims: "122×99 mm", desc: "Bookshelf Spine short wall — engraved RACE FOR THE GALAXY title faces OUT!" },
   "P2-10": { plank: 2, name: "Right Short Wall", dims: "122×99 mm", desc: "Right outer short wall with top & bottom Main Spine mortises." },
   "P2-11": { plank: 2, name: "Main Spine Wall", dims: "170×96 mm", desc: "Full-length structural wall separating Portrait Cards (69mm) from Component Bay (44mm)." },
   "P2-12": { plank: 2, name: "Card Div #3 (NW | TGS)", dims: "68×92 mm", desc: "Extra-deep 54mm U-scoop; flip in hole for backside! Front: NW, Back: TGS." },
   "P2-13": { plank: 2, name: "Card Div #4 (TGS | RvI)", dims: "68×92 mm", desc: "Extra-deep 54mm U-scoop; flip in hole for backside! Front: TGS, Back: RvI." },
   "P2-14": { plank: 2, name: "Card Div #5 (RvI | BoW)", dims: "68×92 mm", desc: "Extra-deep 54mm U-scoop; flip in hole for backside! Front: RvI, Back: BoW." },
-  "P2-15": { plank: 2, name: "Lower Track Spine", dims: "164×54 mm", desc: "Separates Goals from the 6 Military Tracks; Upper Token Tray rests on its top edge." },
+  "P2-15": { plank: 2, name: "Lower Track Spine", dims: "164×54 mm", desc: "Separates Goals from Military Tracks; 20mm grab dips over Large & Small Goals, solid over 3-VP." },
   "P2-16": { plank: 2, name: "Tray Long Wall #2", dims: "163×36 mm", desc: "Back long wall of Upper Lift-Out Token Tray (with 2 divider mortises)." },
   "P2-17": { plank: 2, name: "Tray Divider #2", dims: "37×36 mm", desc: "Separates 24 Cubes well from reserved BoW Prestige + 11 Mil well inside Upper Tray." },
-  "P2-18": { plank: 2, name: "Raised Track Cradle", dims: "164×13.5 mm", desc: "False floor snapped onto P2-07 & P2-08 risers; holds 6 Military Tracks flush at rim." },
+  "P2-18": { plank: 2, name: "Raised Track Cradle", dims: "164×13.5 mm", desc: "Clean flat false floor resting/glued atop flat P2-07 & P2-08 pillars for 6 Military Tracks." },
 };
 
 const LEGEND = [
@@ -344,7 +344,10 @@ function buildDesign2Final() {
     }
   });
 
-  parts.push(box(3, 102.5, 3, L - 3, 105.5, 57, "wood_inner", "P2-15", [0, 0, 0]));
+  parts.push(box(3, 102.5, 3, L - 3, 105.5, 37, "wood_inner", "P2-15", [0, 0, 0]));
+  parts.push(box(3, 102.5, 37, 22, 105.5, 57, "wood_inner", "P2-15", [0, 0, 0], { noPin: true }));
+  parts.push(box(62, 102.5, 37, 94.5, 105.5, 57, "wood_inner", "P2-15", [0, 0, 0], { noPin: true }));
+  parts.push(box(120.5, 102.5, 37, L - 3, 105.5, 57, "wood_inner", "P2-15", [0, 0, 0], { noPin: true }));
   parts.push(box(81, 75, 3, 84, 102.5, 57, "wood_inner", "P2-02", [0, 0, 0]));
   parts.push(box(131, 75, 3, 134, 102.5, 57, "wood_inner", "P2-03", [0, 0, 0]));
   parts.push(box(28, 105.5, 3, 31, 119, 25, "wood_riser", "P2-07", [0, 0, 0]));

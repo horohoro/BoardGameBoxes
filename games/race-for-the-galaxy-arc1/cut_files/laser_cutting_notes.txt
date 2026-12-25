@@ -129,18 +129,18 @@ PLANK 2 (18 parts):
   P2-04 : Upper Token Tray Internal Divider #1 (Base VP | Cubes)
   P2-05 : 3-VP Raised Platform (33 x 27.5 mm, engraved "9x 3-VP GOALS")
   P2-06 : 3-VP Riser (30 mm tall — lifts P2-05 false floor so chips sit at rim)
-  P2-07 : Track Cradle Riser #1 (22 mm tall — supports left end of P2-18 for 28 mm tracks)
-  P2-08 : Track Cradle Riser #2 (22 mm tall — supports right end of P2-18 for 28 mm tracks)
+  P2-07 : Track Cradle Riser #1 (22 mm tall above inner floor, flat top — supports P2-18)
+  P2-08 : Track Cradle Riser #2 (22 mm tall above inner floor, flat top — supports P2-18)
   P2-09 : Left Short Wall / Bookshelf Spine (122 x 99 mm — engraved title OUT!)
   P2-10 : Right Short Wall (122 x 99 mm)
   P2-11 : Main Spine Wall (170 x 96 mm — separates Cards | Component Bay)
   P2-12 : Card Div #3 — Front: "NW"  | Back: "TGS" (54 mm deep U)
   P2-13 : Card Div #4 — Front: "TGS" | Back: "RvI" (54 mm deep U)
   P2-14 : Card Div #5 — Front: "RvI" | Back: "BoW" (54 mm deep U)
-  P2-15 : Lower Track/Goal Spine (164 x 54 mm — separates Goals | Tracks)
+  P2-15 : Lower Track/Goal Spine (164 x 54 mm — grab dips over Goals/Tracks, solid over 3-VP)
   P2-16 : Upper Token Tray Long Wall #2 (163 x 36 mm)
   P2-17 : Upper Token Tray Internal Divider #2 (Cubes | BoW Prestige)
-  P2-18 : Raised Track Cradle (164 x 13.5 mm — engraved "6 MILITARY TRACKS (RvI)")
+  P2-18 : Raised Track Cradle (164 x 13.5 mm — flat plate atop P2-07/P2-08, "6 MILITARY TRACKS (RvI)")
 
 
 ------------------------------------------------------------------------
@@ -149,8 +149,8 @@ PLANK 2 (18 parts):
 1) DRY-FIT ALL JOINTS BEFORE GLUING to confirm orientation.
 2) BASE FLOOR & LOWER COMPONENT BAY:
    - Place P1-02 (Base Floor) engraved face UP (Cards front, Goals & Tracks back).
-   - Seat P2-07 & P2-08 (Track Risers) into the 2 back-strip mortises; snap
-     P2-18 ("6 MILITARY TRACKS (RvI)" facing UP) onto their top tabs.
+   - Seat P2-07 & P2-08 (Track Risers, flat top UP) into the 2 back-strip mortises;
+     glue (or rest) P2-18 ("6 MILITARY TRACKS (RvI)" facing UP) flat atop P2-07 & P2-08.
    - Seat P2-06 (3-VP Riser) into the back-right goal mortise; glue P2-05
      ("9x 3-VP GOALS" facing UP) flat & centered atop P2-06.
    - Glue P2-15 (Lower Spine), P2-02 & P2-03 (Goal Dividers), and P2-11
